@@ -5,7 +5,9 @@ import 'video_source.dart';
 enum LessonId {
   skyColor('sky-color', 'sky'),
   apiIntro('api-intro', 'api'),
-  compoundInterest('compound-interest', 'interest');
+  compoundInterest('compound-interest', 'interest'),
+  equivalentFractions('equivalent-fractions', 'fractions'),
+  musicalTempo('musical-tempo', 'tempo');
 
   const LessonId(this.storageId, this.narrationKey);
 

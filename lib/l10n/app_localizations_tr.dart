@@ -73,6 +73,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get finance => 'FİNANS';
 
   @override
+  String get math => 'MATEMATİK';
+
+  @override
+  String get music => 'MÜZİK';
+
+  @override
   String get skyTitle => 'Gökyüzü neden mavidir?';
 
   @override
@@ -92,6 +98,20 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get interestDescription =>
       'Bileşik faiz, hem başlangıçtaki paranız üzerinden hem de önceki dönemlerde kazanılan faizler üzerinden faiz elde edilmesini sağlar.';
+
+  @override
+  String get fractionsTitle => 'Bir yarımı başka nasıl yazarız?';
+
+  @override
+  String get fractionsDescription =>
+      'Şeridi daha küçük parçalara bölerken boyalı yarısını takip et.';
+
+  @override
+  String get tempoTitle => 'Tempo nedir?';
+
+  @override
+  String get tempoDescription =>
+      'Metronom dakikada 60 vuruştan 120 vuruşa hızlanırken parmağınla tempo tut.';
 
   @override
   String get testKnowledge => 'Bilgini Test Et';
@@ -182,6 +202,40 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get quizInterestExplanation =>
       'Her dönem kazanılan faiz bakiyeye eklenir ve sonraki dönemde bu tutar da faiz getirir.';
+
+  @override
+  String get quizFractionsQuestion =>
+      'Sekiz eş parçaya bölünmüş bir şeridin yarısını hangi kesir gösterir?';
+
+  @override
+  String get oneEighth => '1/8';
+
+  @override
+  String get fourEighths => '4/8';
+
+  @override
+  String get sixEighths => '6/8';
+
+  @override
+  String get quizFractionsExplanation =>
+      'Sekiz eş parçanın dördü şeridin yarısını kaplar. Bu yüzden 4/8 ile 1/2 denktir.';
+
+  @override
+  String get quizTempoQuestion =>
+      'Dakikada 120 vuruşla tempo tutarken her saniyede kaç vuruş yaparsın?';
+
+  @override
+  String get oneBeat => 'Bir vuruş';
+
+  @override
+  String get twoBeats => 'İki vuruş';
+
+  @override
+  String get fourBeats => 'Dört vuruş';
+
+  @override
+  String get quizTempoExplanation =>
+      'Bir dakika 60 saniyedir. 120 vuruşu 60\'a böldüğünde saniyede iki vuruş elde edersin.';
 
   @override
   String get quizCorrect => 'Doğru!';

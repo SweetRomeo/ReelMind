@@ -35,5 +35,19 @@ QuizQuestion quizForReel(LessonId id, AppLocalizations l10n) {
         correctIndex: 2,
         explanation: l10n.quizInterestExplanation,
       );
+    case LessonId.equivalentFractions:
+      return QuizQuestion(
+        question: l10n.quizFractionsQuestion,
+        options: [l10n.oneEighth, l10n.fourEighths, l10n.sixEighths],
+        correctIndex: 1,
+        explanation: l10n.quizFractionsExplanation,
+      );
+    case LessonId.musicalTempo:
+      return QuizQuestion(
+        question: l10n.quizTempoQuestion,
+        options: [l10n.oneBeat, l10n.twoBeats, l10n.fourBeats],
+        correctIndex: 1,
+        explanation: l10n.quizTempoExplanation,
+      );
   }
 }

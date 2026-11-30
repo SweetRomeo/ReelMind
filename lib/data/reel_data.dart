@@ -40,5 +40,27 @@ List<LearningReel> buildReels(AppLocalizations l10n) {
         'assets/videos/compound_interest_${language}_001.mp4',
       ),
     ),
+    LearningReel(
+      id: LessonId.equivalentFractions,
+      category: l10n.math,
+      title: l10n.fractionsTitle,
+      description: l10n.fractionsDescription,
+      icon: Icons.grid_on,
+      color: const Color(0xFF7F4726),
+      videoSource: VideoSource.asset(
+        'assets/videos/equivalent_fractions_${language}_001.mp4',
+      ),
+    ),
+    LearningReel(
+      id: LessonId.musicalTempo,
+      category: l10n.music,
+      title: l10n.tempoTitle,
+      description: l10n.tempoDescription,
+      icon: Icons.music_note_outlined,
+      color: const Color(0xFF674370),
+      videoSource: VideoSource.asset(
+        'assets/videos/musical_tempo_${language}_001.mp4',
+      ),
+    ),
   ];
 }

@@ -3,8 +3,10 @@ from pathlib import Path
 from functools import lru_cache
 import argparse, json, math, os, shutil, subprocess, tempfile, wave
 from PIL import Image, ImageDraw, ImageFont
+from fractions_reel import render_fractions
 from interest_reel import render_interest
 from sky_reel import render_sky
+from tempo_reel import add_metronome, render_tempo
 
 W,H,FPS,DURATION=1080,1920,24,25
 BG='#0A1325'; WHITE='#F4F8FF'; MUTED='#A4B6CC'; CYAN='#65E5EC'; MINT='#91F0B8'
@@ -33,8 +35,6 @@ parser.add_argument('--font-dir',type=Path,help='Directory containing DejaVuSans
 parser.add_argument('--output',type=Path)
 parser.add_argument('--preview-only',action='store_true')
 parser.add_argument('--voice-dir',type=Path,default=Path('build/reel-voice'))
-parser.add_argument('--lesson',choices=['api','sky','interest','both','all'],default='api')
-args=parser.parse_args()
 @lru_cache(None)
 def font(size,bold=False):
  if not args.font_dir and os.name == 'nt':
@@ -60,7 +60,7 @@ def arrow(dr,start,end,y,color,label,t):
  dr.polygon([(end,y),(end-direction*17,y-10),(end-direction*17,y+10)],fill=color)
  x=start+(end-start)*((t*.52)%1);dr.ellipse((x-9,y-9,x+9,y+9),fill=color)
  dr.text(((start+end)/2,y-19),label,font=font(25,True),anchor='mb',fill=color)
-def render(t,lang,starts):
+def render_api(t,lang,font,starts):
  s=max(i for i,start in enumerate(starts) if t>=start)
  e=t-starts[s]
  c=TEXT[lang];im=base.copy();dr=ImageDraw.Draw(im)
@@ -111,6 +111,8 @@ def assemble_voice(ffmpeg, lesson, lang, starts, output):
         if not pcm or offset + len(pcm) > round((end - 0.12) * rate) * 2:
             raise ValueError(f'{clip} must contain speech that fits the {start}–{end} s scene')
         samples[offset:offset + len(pcm)] = pcm
+    if lesson == 'tempo':
+        add_metronome(samples, rate, starts, DURATION)
     with wave.open(str(output), 'wb') as track:
         track.setparams((1, 2, rate, 0, 'NONE', 'not compressed'))
         track.writeframes(samples)
@@ -138,20 +140,25 @@ def encode(ffmpeg, frame_at, wav, output, lang):
 
 
 if __name__ == '__main__':
+    lessons = {
+        'api': ('api_intro', render_api),
+        'sky': ('sky_color', render_sky),
+        'interest': ('compound_interest', render_interest),
+        'fractions': ('equivalent_fractions', render_fractions),
+        'tempo': ('musical_tempo', render_tempo),
+    }
+    parser.add_argument('--lesson', choices=[*lessons, 'both', 'all'], default='api')
+    args = parser.parse_args()
     scenes = json.loads(Path(__file__).with_name('reel_narration.json').read_text(encoding='utf-8'))
     output = args.output or Path('build/reel-previews' if args.preview_only else 'assets/videos')
     output.mkdir(parents=True, exist_ok=True)
     selection = {'all': scenes.keys(), 'both': ('api', 'sky')}.get(args.lesson, (args.lesson,))
     for lesson in selection:
         starts = [scene['start'] for scene in scenes[lesson]]
-        prefix = {'api': 'api_intro', 'sky': 'sky_color', 'interest': 'compound_interest'}[lesson]
+        prefix, render = lessons[lesson]
         for lang in ('tr', 'en'):
             def frame_at(t):
-                if lesson == 'sky':
-                    return render_sky(t, lang, font, starts)
-                if lesson == 'interest':
-                    return render_interest(t, lang, font, starts)
-                return render(t, lang, starts)
+                return render(t, lang, font, starts)
 
             if args.preview_only:
                 for start, end in zip(starts, [*starts[1:], DURATION]):

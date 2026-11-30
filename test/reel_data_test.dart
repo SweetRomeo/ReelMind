@@ -1,22 +1,42 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reelmind/data/reel_data.dart';
 import 'package:reelmind/l10n/app_localizations.dart';
+import 'package:reelmind/models/learning_reel.dart';
 import 'package:reelmind/models/video_source.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('All three lessons have bundled videos in each language', () async {
+  test('Every lesson has a localized video and matching transcript', () async {
     final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
     final assets = manifest.listAssets().toSet();
+    final narration = jsonDecode(
+      await rootBundle.loadString('tools/reel_narration.json'),
+    ) as Map<String, dynamic>;
     for (final locale in AppLocalizations.supportedLocales) {
       final reels = buildReels(await AppLocalizations.delegate.load(locale));
-      expect(reels, hasLength(3));
+      expect(reels.map((reel) => reel.id), unorderedEquals(LessonId.values));
       for (final reel in reels) {
         expect(reel.videoSource?.type, VideoSourceType.asset);
-        expect(assets, contains(reel.videoSource!.location));
+        final path = reel.videoSource!.location;
+        expect(path, endsWith('_${locale.languageCode}_001.mp4'));
+        expect(assets, contains(path));
+        final scenes = narration[reel.id.narrationKey] as List;
+        expect(scenes.first['start'], 0);
+        for (final scene in scenes) {
+          expect(
+            scene[locale.languageCode],
+            isA<String>().having(
+              (line) => line.trim(),
+              'transcript line',
+              isNotEmpty,
+            ),
+          );
+        }
       }
     }
   });
@@ -64,6 +84,10 @@ void main() {
         turkishReels[2].videoSource?.location,
         'assets/videos/compound_interest_tr_001.mp4',
       );
+      expect(englishReels[3].category, en.math);
+      expect(turkishReels[3].title, tr.fractionsTitle);
+      expect(englishReels[4].category, en.music);
+      expect(turkishReels[4].title, tr.tempoTitle);
     },
   );
 }

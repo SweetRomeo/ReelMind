@@ -218,6 +218,18 @@ abstract class AppLocalizations {
   /// **'FINANCE'**
   String get finance;
 
+  /// No description provided for @math.
+  ///
+  /// In en, this message translates to:
+  /// **'MATH'**
+  String get math;
+
+  /// No description provided for @music.
+  ///
+  /// In en, this message translates to:
+  /// **'MUSIC'**
+  String get music;
+
   /// No description provided for @skyTitle.
   ///
   /// In en, this message translates to:
@@ -253,6 +265,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Compound interest lets you earn returns on both your original money and previous returns.'**
   String get interestDescription;
+
+  /// No description provided for @fractionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How else can you write one half?'**
+  String get fractionsTitle;
+
+  /// No description provided for @fractionsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow the shaded half of a strip as you divide it into smaller pieces.'**
+  String get fractionsDescription;
+
+  /// No description provided for @tempoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What is tempo?'**
+  String get tempoTitle;
+
+  /// No description provided for @tempoDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap along with the metronome as it speeds up from 60 to 120 beats per minute.'**
+  String get tempoDescription;
 
   /// No description provided for @testKnowledge.
   ///
@@ -415,6 +451,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Each period’s interest is added to the balance that earns interest in the next period.'**
   String get quizInterestExplanation;
+
+  /// No description provided for @quizFractionsQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'A strip has eight equal pieces. Which fraction covers half the strip?'**
+  String get quizFractionsQuestion;
+
+  /// No description provided for @oneEighth.
+  ///
+  /// In en, this message translates to:
+  /// **'1/8'**
+  String get oneEighth;
+
+  /// No description provided for @fourEighths.
+  ///
+  /// In en, this message translates to:
+  /// **'4/8'**
+  String get fourEighths;
+
+  /// No description provided for @sixEighths.
+  ///
+  /// In en, this message translates to:
+  /// **'6/8'**
+  String get sixEighths;
+
+  /// No description provided for @quizFractionsExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Four of the eight equal pieces cover half the strip, so 4/8 equals 1/2.'**
+  String get quizFractionsExplanation;
+
+  /// No description provided for @quizTempoQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'At 120 beats per minute, how many beats do you tap each second?'**
+  String get quizTempoQuestion;
+
+  /// No description provided for @oneBeat.
+  ///
+  /// In en, this message translates to:
+  /// **'One beat'**
+  String get oneBeat;
+
+  /// No description provided for @twoBeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Two beats'**
+  String get twoBeats;
+
+  /// No description provided for @fourBeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Four beats'**
+  String get fourBeats;
+
+  /// No description provided for @quizTempoExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'A minute has 60 seconds. Divide 120 beats by 60 to get two beats per second.'**
+  String get quizTempoExplanation;
 
   /// No description provided for @quizCorrect.
   ///

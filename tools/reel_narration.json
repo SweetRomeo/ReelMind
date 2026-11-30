@@ -54,5 +54,39 @@
       "tr": "İkinci yıl anaparadan yüz lira, geçen yılın faizinden de on lira kazanılır. Bakiye bin iki yüz on liraya ulaşır. İşte bileşik faiz.",
       "en": "Year two adds a hundred lira on the deposit, plus ten on last year's interest. The total is one thousand two hundred and ten lira."
     }
+  ],
+  "fractions": [
+    {
+      "start": 0,
+      "tr": "Bir şeridi iki eş parçaya ayır. Bir parçayı boyadığında şeridin yarısı boyanır.",
+      "en": "Split a strip into two equal parts. Shade one part and you've shaded half the strip."
+    },
+    {
+      "start": 8,
+      "tr": "Şimdi her parçayı ikiye böl. Dört eş parçanın ikisi boyalı. Boyalı alan hâlâ aynı.",
+      "en": "Now split each part in two. Two of the four equal parts are shaded. The shaded area stays the same."
+    },
+    {
+      "start": 17,
+      "tr": "Altı eş parçanın üçü de aynı alanı kaplar. Aynı miktarı gösteren bu kesirlere denk kesirler denir.",
+      "en": "Three sixths cover the same half. Fractions with the same value are called equivalent fractions."
+    }
+  ],
+  "tempo": [
+    {
+      "start": 0,
+      "tr": "Her tıkta parmağınla masaya vur. Müziğin düzenli vuruşunu takip ediyorsun.",
+      "en": "Tap your finger with each click. You're following a steady musical beat."
+    },
+    {
+      "start": 8,
+      "tr": "Tempo, vuruşların hızıdır. Dakikada altmış vuruşta, her saniyeye bir vuruş düşer.",
+      "en": "Tempo is the speed of the beat. At sixty beats per minute, you tap once every second."
+    },
+    {
+      "start": 16,
+      "tr": "Şimdi dakikada yüz yirmi vuruşa geçelim. Tempo iki katına çıktı. Artık her saniyede iki vuruş duyuyorsun.",
+      "en": "Now try a hundred and twenty beats per minute. The tempo has doubled. You hear two beats every second."
+    }
   ]
 }
