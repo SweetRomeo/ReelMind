@@ -14,6 +14,7 @@ class FakeVideoPlatform extends VideoPlayerPlatform {
   final calls = <String>[];
   final playingIds = <int>{};
   final volumes = <int, double>{};
+  final positions = <int, Duration>{};
   final seeks = <(int, Duration)>[];
   final _streams = <int, StreamController<VideoEvent>>{};
   int _nextId = 1;
@@ -65,6 +66,7 @@ class FakeVideoPlatform extends VideoPlayerPlatform {
 
   @override
   Future<void> seekTo(int playerId, Duration position) async {
+    positions[playerId] = position;
     seeks.add((playerId, position));
   }
 
@@ -88,7 +90,7 @@ class FakeVideoPlatform extends VideoPlayerPlatform {
 
   @override
   Future<Duration> getPosition(int playerId) async {
-    return Duration.zero;
+    return positions[playerId] ?? Duration.zero;
   }
 
   @override
@@ -218,6 +220,97 @@ void main() {
       expect(find.byType(BottomSheet), findsNothing);
       expect(fake.playingIds, isEmpty);
       expect(find.byTooltip('Oynat'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+    },
+  );
+
+  testWidgets(
+    'Transcript selections play the requested scene, including after completion',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(const ReelMindApp());
+      await tester.pumpAndSettle();
+      final player = fake.playingIds.single;
+
+      Future<void> selectScene(
+        String time,
+        int seconds, {
+        required String current,
+      }) async {
+        await tester.tap(find.byTooltip('Transcript'));
+        await tester.pumpAndSettle();
+        expect(fake.playingIds, isEmpty);
+        final currentScene = find.widgetWithText(ListTile, 'Current scene');
+        expect(currentScene, findsOneWidget);
+        expect(
+          find.descendant(of: currentScene, matching: find.text(current)),
+          findsOneWidget,
+        );
+        expect(tester.widget<ListTile>(currentScene).selected, isTrue);
+        final timestamp = find.text(time);
+        await tester.ensureVisible(timestamp);
+        await tester.pumpAndSettle();
+        final previousSeeks = fake.seeks.length;
+        await tester.tap(timestamp);
+        await tester.pumpAndSettle();
+        expect(find.byType(BottomSheet), findsNothing);
+        expect(fake.seeks.skip(previousSeeks), [
+          (player, Duration(seconds: seconds)),
+        ]);
+        expect(fake.playingIds, {player});
+      }
+
+      fake.positions[player] = const Duration(milliseconds: 7999);
+      await tester.tap(find.byTooltip('Pause'));
+      await tester.pumpAndSettle();
+      await selectScene('0:17', 17, current: '0:00');
+      expect(fake.volumes[player], 0);
+      await tester.tap(find.byTooltip('Unmute'));
+      await tester.pumpAndSettle();
+      await selectScene('0:17', 17, current: '0:17');
+      expect(fake.volumes[player], 1);
+
+      fake.completeVideo(player);
+      await tester.pumpAndSettle();
+      await selectScene('0:08', 8, current: '0:17');
+      expect(find.text('Take the mini quiz'), findsNothing);
+      fake.completeVideo(player);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Replay video'));
+      await tester.pumpAndSettle();
+      expect(fake.seeks.last, (player, Duration.zero));
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+    },
+  );
+
+  testWidgets(
+    'A scene selected after a system language change plays the new video',
+    (tester) async {
+      final dispatcher = tester.platformDispatcher;
+      dispatcher.localesTestValue = const [Locale('en')];
+      addTearDown(dispatcher.clearLocalesTestValue);
+      await tester.pumpWidget(const ReelMindApp());
+      await tester.pumpAndSettle();
+      final englishPlayer = fake.playingIds.single;
+      await tester.tap(find.byTooltip('Transcript'));
+      await tester.pumpAndSettle();
+      dispatcher.localesTestValue = const [Locale('tr')];
+      await tester.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsOneWidget);
+      expect(find.widgetWithText(ListTile, 'Kaldığın sahne'), findsOneWidget);
+      final scene = find.textContaining('Güneş ışığı atmosfere girince');
+      await tester.ensureVisible(scene);
+      await tester.pumpAndSettle();
+      await tester.tap(scene);
+      await tester.pumpAndSettle();
+      final turkishPlayer = fake.playingIds.single;
+      expect(turkishPlayer, isNot(englishPlayer));
+      expect(fake.seeks.last, (turkishPlayer, const Duration(seconds: 8)));
+      expect(find.text('Gökyüzü neden mavidir?'), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
     },

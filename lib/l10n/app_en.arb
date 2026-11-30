@@ -8,6 +8,12 @@
   "playVideo": "Play",
   "pauseVideo": "Pause",
   "transcript": "Transcript",
+  "currentScene": "Current scene",
+  "playSceneAt": "Play from {time}",
+  "@playSceneAt": {
+    "description": "Screen reader label for a transcript scene's start time",
+    "placeholders": { "time": { "type": "String", "example": "0:17" } }
+  },
   "transcriptLoadFailed": "Couldn't load the transcript.",
   "startMiniQuiz": "Take the mini quiz",
   "replayVideo": "Replay video",

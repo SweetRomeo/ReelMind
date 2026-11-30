@@ -8,6 +8,8 @@
   "playVideo": "Oynat",
   "pauseVideo": "Duraklat",
   "transcript": "Anlatım metni",
+  "currentScene": "Kaldığın sahne",
+  "playSceneAt": "{time} konumundan oynat",
   "transcriptLoadFailed": "Anlatım metni yüklenemedi.",
   "startMiniQuiz": "Mini teste geç",
   "replayVideo": "Videoyu tekrar izle",

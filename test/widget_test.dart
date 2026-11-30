@@ -311,6 +311,12 @@ void main() {
     await tester.ensureVisible(finalScene);
     await tester.pumpAndSettle();
     expect(finalScene.hitTestable(), findsOneWidget);
+    // The video platform is unavailable here. The transcript stays readable.
+    await tester.tap(finalScene);
+    await tester.pumpAndSettle();
+    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(find.byIcon(Icons.play_arrow_rounded), findsNothing);
+    expect(find.text('Current scene'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }

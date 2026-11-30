@@ -254,7 +254,7 @@ class _VideoFeedScreenState extends State<VideoFeedScreen> {
             itemBuilder: (context, index) {
               final reel = reels[index];
               return LearningReelCard(
-                key: ValueKey((reel.id, reel.videoSource)),
+                key: ValueKey(reel.id),
                 reel: reel,
                 index: index,
                 total: reels.length,
@@ -264,9 +264,7 @@ class _VideoFeedScreenState extends State<VideoFeedScreen> {
                 muted: _muted,
                 onMuteChanged: (muted) => setState(() => _muted = muted),
                 onOverviewPressed: () => _openLessonOverview(reels),
-                onTranscriptPressed: () => _showFeedSheet<void>(
-                  (context) => LessonTranscript(lessonId: reel.id),
-                ),
+                showTranscript: _showFeedSheet<Duration>,
                 onQuizPressed: () => _openQuiz(reels, index),
                 selectedLocale: widget.selectedLocale,
                 onLocaleChanged: widget.onLocaleChanged,
@@ -291,7 +289,7 @@ class LearningReelCard extends StatefulWidget {
   final Locale? selectedLocale;
   final ValueChanged<Locale?>? onLocaleChanged;
   final VoidCallback onOverviewPressed;
-  final VoidCallback? onTranscriptPressed;
+  final Future<Duration?> Function(WidgetBuilder)? showTranscript;
   final Future<QuizAction?> Function() onQuizPressed;
 
   const LearningReelCard({
@@ -307,7 +305,7 @@ class LearningReelCard extends StatefulWidget {
     this.selectedLocale,
     required this.onLocaleChanged,
     required this.onOverviewPressed,
-    this.onTranscriptPressed,
+    this.showTranscript,
     required this.onQuizPressed,
   });
 
@@ -317,9 +315,43 @@ class LearningReelCard extends StatefulWidget {
 
 class _LearningReelCardState extends State<LearningReelCard> {
   bool _videoCompleted = false;
+  final _playbackPosition = ValueNotifier<Duration?>(null);
   int _replayRequest = 0;
+  Duration _replayFrom = Duration.zero;
 
-  void _replay() => setState(() => _replayRequest++);
+  @override
+  void didUpdateWidget(covariant LearningReelCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.reel.videoSource != widget.reel.videoSource) {
+      _videoCompleted = false;
+      // The transcript route can stay open while the system language changes.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _playbackPosition.value = null;
+      });
+    }
+  }
+
+  void _replay([Duration from = Duration.zero]) {
+    setState(() {
+      _replayFrom = from;
+      _replayRequest++;
+    });
+  }
+
+  Future<void> _openTranscript() async {
+    final transcript = LessonTranscript(
+      lessonId: widget.reel.id,
+      playbackPosition: _playbackPosition,
+    );
+    final from = await widget.showTranscript!((context) => transcript);
+    if (mounted && from != null) _replay(from);
+  }
+
+  @override
+  void dispose() {
+    _playbackPosition.dispose();
+    super.dispose();
+  }
 
   Future<void> _openQuiz() async {
     final action = await widget.onQuizPressed();
@@ -349,6 +381,9 @@ class _LearningReelCardState extends State<LearningReelCard> {
             muted: widget.muted,
             onMuteChanged: widget.onMuteChanged,
             replayRequest: _replayRequest,
+            replayFrom: _replayFrom,
+            onPlaybackPositionChanged: (position) =>
+                _playbackPosition.value = position,
             onCompletionChanged: (completed) {
               setState(() => _videoCompleted = completed);
             },
@@ -410,10 +445,10 @@ class _LearningReelCardState extends State<LearningReelCard> {
                     ),
                     const SizedBox(width: 8),
                     Text('${widget.index + 1}/${widget.total}'),
-                    if (widget.onTranscriptPressed != null)
+                    if (widget.showTranscript != null)
                       IconButton(
                         tooltip: l10n.transcript,
-                        onPressed: widget.onTranscriptPressed,
+                        onPressed: _openTranscript,
                         icon: const Icon(Icons.article_outlined),
                       ),
                     IconButton(

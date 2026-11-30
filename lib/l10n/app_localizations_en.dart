@@ -31,6 +31,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transcript => 'Transcript';
 
   @override
+  String get currentScene => 'Current scene';
+
+  @override
+  String playSceneAt(String time) {
+    return 'Play from $time';
+  }
+
+  @override
   String get transcriptLoadFailed => 'Couldn\'t load the transcript.';
 
   @override
