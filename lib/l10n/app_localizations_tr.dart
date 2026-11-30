@@ -31,6 +31,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String get transcript => 'Anlatım metni';
 
   @override
+  String get currentScene => 'Kaldığın sahne';
+
+  @override
+  String playSceneAt(String time) {
+    return '$time konumundan oynat';
+  }
+
+  @override
   String get transcriptLoadFailed => 'Anlatım metni yüklenemedi.';
 
   @override

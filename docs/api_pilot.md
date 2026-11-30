@@ -2,7 +2,7 @@
 
 The science, API and compound-interest reels each have a Turkish and an English MP4 in `assets/videos`. Each file contains a 25-second portrait animation (1080 × 1920, 24 fps, H.264) and a mono AAC narration track. The app selects the file that matches its language. Each session starts muted. Use the speaker button to change sound for the current lesson and the rest of the session.
 
-Open **Transcript** in the feed header to read the narration in the selected language. Each paragraph starts with its scene time. Opening the transcript pauses the video and closing it resumes a video that was playing.
+Open **Transcript** in the feed header to pause the video and read the narration in the selected language. The transcript scrolls to the current scene and marks it in the list. Select a scene to play from its timestamp with your current sound setting. Dismissing the transcript without selecting a scene restores the previous playback state. You can still read the transcript if the video is unavailable.
 
 | Lesson | Scenes |
 | --- | --- |

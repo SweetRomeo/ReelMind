@@ -12,6 +12,8 @@ class ReelVideoPlayer extends StatefulWidget {
   final bool? muted;
   final ValueChanged<bool>? onMuteChanged;
   final int replayRequest;
+  final Duration replayFrom;
+  final ValueChanged<Duration?>? onPlaybackPositionChanged;
   final ValueChanged<bool>? onCompletionChanged;
 
   const ReelVideoPlayer({
@@ -21,6 +23,8 @@ class ReelVideoPlayer extends StatefulWidget {
     this.muted,
     this.onMuteChanged,
     this.replayRequest = 0,
+    this.replayFrom = Duration.zero,
+    this.onPlaybackPositionChanged,
     this.onCompletionChanged,
   }) : assert((muted == null) == (onMuteChanged == null));
 
@@ -55,6 +59,10 @@ class _ReelVideoPlayerState extends State<ReelVideoPlayer> {
   }
 
   void _onVideoChanged() {
+    if (_ready && _controller.value.hasError && _error == null) {
+      _setError(_VideoError.playback);
+      return;
+    }
     final completed = _controller.value.isCompleted;
     if (completed == _completed) return;
     _completed = completed;
@@ -90,14 +98,13 @@ class _ReelVideoPlayerState extends State<ReelVideoPlayer> {
       setState(() {
         _ready = true;
       });
+      widget.onPlaybackPositionChanged?.call(_controller.value.position);
 
       await _syncPlayback();
     } catch (e) {
       debugPrint('Video initialization error: $e');
 
-      if (mounted) {
-        setState(() => _error = _VideoError.load);
-      }
+      _setError(_VideoError.load);
     }
   }
 
@@ -117,6 +124,12 @@ class _ReelVideoPlayerState extends State<ReelVideoPlayer> {
         await _controller.play();
       } else {
         await _controller.pause();
+        final position = await _controller.position;
+        if (mounted && !widget.isActive && _error == null) {
+          widget.onPlaybackPositionChanged?.call(
+            position ?? _controller.value.position,
+          );
+        }
       }
 
       debugPrint(
@@ -134,16 +147,16 @@ class _ReelVideoPlayerState extends State<ReelVideoPlayer> {
   }
 
   Future<void> _replay() async {
-    if (!_ready || !widget.isActive) return;
+    if (!_ready || !widget.isActive || _error != null) return;
     try {
-      await _controller.seekTo(Duration.zero);
+      await _controller.seekTo(widget.replayFrom);
       if (!mounted || !widget.isActive) return;
       await _applyVolume();
       if (mounted && widget.isActive && _error == null) {
         await _controller.play();
       }
     } catch (_) {
-      if (mounted) setState(() => _error = _VideoError.playback);
+      _setError(_VideoError.playback);
     }
   }
 
@@ -157,9 +170,7 @@ class _ReelVideoPlayerState extends State<ReelVideoPlayer> {
 
       if (mounted) setState(() {});
     } catch (_) {
-      if (mounted) {
-        setState(() => _error = _VideoError.playback);
-      }
+      _setError(_VideoError.playback);
     }
   }
 
@@ -179,10 +190,14 @@ class _ReelVideoPlayerState extends State<ReelVideoPlayer> {
     try {
       await _controller.setVolume(volume);
     } catch (_) {
-      if (mounted) {
-        setState(() => _error = _VideoError.volume);
-      }
+      _setError(_VideoError.volume);
     }
+  }
+
+  void _setError(_VideoError error) {
+    if (!mounted) return;
+    setState(() => _error = error);
+    widget.onPlaybackPositionChanged?.call(null);
   }
 
   @override

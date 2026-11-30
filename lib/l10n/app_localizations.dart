@@ -140,6 +140,18 @@ abstract class AppLocalizations {
   /// **'Transcript'**
   String get transcript;
 
+  /// No description provided for @currentScene.
+  ///
+  /// In en, this message translates to:
+  /// **'Current scene'**
+  String get currentScene;
+
+  /// Screen reader label for a transcript scene's start time
+  ///
+  /// In en, this message translates to:
+  /// **'Play from {time}'**
+  String playSceneAt(String time);
+
   /// No description provided for @transcriptLoadFailed.
   ///
   /// In en, this message translates to:
