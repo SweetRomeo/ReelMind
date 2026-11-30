@@ -421,9 +421,20 @@ void main() {
       await tapLabel('Take the mini quiz');
       await tapLabel('Only new deposits');
       expect(find.text('Replay video'), findsOneWidget);
+      await tapLabel('Next lesson');
+      expect(find.text('How else can you write one half?'), findsOneWidget);
+      await tapLabel('Test Your Knowledge');
+      await tapLabel('4/8');
+      expect(find.text('Correct!'), findsOneWidget);
+      await tapLabel('Next lesson');
+      expect(find.text('What is tempo?'), findsOneWidget);
+      expect(fake.volumes[fake.playingIds.single], 1);
+      await tapLabel('Test Your Knowledge');
+      await tapLabel('Two beats');
+      expect(find.text('Correct!'), findsOneWidget);
       expect(find.text('Next lesson'), findsNothing);
       await tapLabel('Back to feed');
-      expect(find.text('Answered 3/3 · Correct 2/3'), findsOneWidget);
+      expect(find.text('Answered 5/5 · Correct 4/5'), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
     },

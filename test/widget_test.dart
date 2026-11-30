@@ -40,6 +40,7 @@ Future<void> restartApp(WidgetTester tester) async {
 }
 
 void main() {
+  final total = LessonId.values.length;
   setUp(() {
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.empty();
@@ -177,14 +178,14 @@ void main() {
     await tester.pumpWidget(const ReelMindApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('Answered 0/3 · Correct 0/3'), findsOneWidget);
+    expect(find.text('Answered 0/$total · Correct 0/$total'), findsOneWidget);
     expect(find.text('Unanswered'), findsOneWidget);
     await tester.tap(find.text('Test Your Knowledge'));
     await tester.pumpAndSettle();
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
 
-    expect(find.text('Answered 0/3 · Correct 0/3'), findsOneWidget);
+    expect(find.text('Answered 0/$total · Correct 0/$total'), findsOneWidget);
     expect(find.text('Unanswered'), findsOneWidget);
     expect(await QuizProgressStore().load(), isEmpty);
   });
@@ -202,7 +203,7 @@ void main() {
 
       await tester.pumpWidget(const ReelMindApp());
       await tester.pumpAndSettle();
-      expect(find.text('Answered 0/3 · Correct 0/3'), findsOneWidget);
+      expect(find.text('Answered 0/$total · Correct 0/$total'), findsOneWidget);
 
       await tester.tap(find.text('Test Your Knowledge'));
       await tester.pumpAndSettle();
@@ -211,12 +212,12 @@ void main() {
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
 
-      expect(find.text('Answered 1/3 · Correct 1/3'), findsOneWidget);
+      expect(find.text('Answered 1/$total · Correct 1/$total'), findsOneWidget);
       expect(find.text('Answered correctly'), findsOneWidget);
 
       await selectLanguage(tester, 'Türkçe');
 
-      expect(find.text('Yanıtlanan 1/3 · Doğru 1/3'), findsOneWidget);
+      expect(find.text('Yanıtlanan 1/$total · Doğru 1/$total'), findsOneWidget);
       expect(find.text('Doğru yanıtlandı'), findsOneWidget);
 
       await tester.tap(find.text('Testi Tekrar Çöz'));
@@ -226,17 +227,17 @@ void main() {
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
 
-      expect(find.text('Yanıtlanan 1/3 · Doğru 0/3'), findsOneWidget);
+      expect(find.text('Yanıtlanan 1/$total · Doğru 0/$total'), findsOneWidget);
       expect(find.text('Yanlış yanıtlandı'), findsOneWidget);
 
       await tester.drag(find.byType(PageView), const Offset(0, -700));
       await tester.pumpAndSettle();
       expect(find.text('Yanıtlanmadı'), findsOneWidget);
-      expect(find.text('Yanıtlanan 1/3 · Doğru 0/3'), findsOneWidget);
+      expect(find.text('Yanıtlanan 1/$total · Doğru 0/$total'), findsOneWidget);
 
       await restartApp(tester);
 
-      expect(find.text('Yanıtlanan 1/3 · Doğru 0/3'), findsOneWidget);
+      expect(find.text('Yanıtlanan 1/$total · Doğru 0/$total'), findsOneWidget);
       expect(find.text('Yanlış yanıtlandı'), findsOneWidget);
       expect(await QuizProgressStore().load(), {LessonId.skyColor: false});
     },
@@ -260,7 +261,13 @@ void main() {
 
     expect(inSheet('Answered correctly'), findsOneWidget);
     expect(inSheet('Answered incorrectly'), findsOneWidget);
-    expect(inSheet('Unanswered'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.widgetWithText(ListTile, 'What is compound interest?'),
+        matching: find.text('Unanswered'),
+      ),
+      findsOneWidget,
+    );
     expect(
       tester
           .widget<ListTile>(
@@ -278,15 +285,15 @@ void main() {
 
     expect(sheet, findsNothing);
     expect(find.text('What is an API?'), findsOneWidget);
-    expect(find.text('2/3'), findsOneWidget);
+    expect(find.text('2/$total'), findsOneWidget);
     expect(find.text('Answered incorrectly'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Lessons'));
     await tester.pumpAndSettle();
-    Navigator.of(tester.element(inSheet('Unanswered'))).pop();
+    Navigator.of(tester.element(sheet)).pop();
     await tester.pumpAndSettle();
 
-    expect(find.text('2/3'), findsOneWidget);
+    expect(find.text('2/$total'), findsOneWidget);
   });
 
   testWidgets('Feed does not overflow on small phones', (tester) async {

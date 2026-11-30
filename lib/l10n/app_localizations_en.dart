@@ -73,6 +73,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get finance => 'FINANCE';
 
   @override
+  String get math => 'MATH';
+
+  @override
+  String get music => 'MUSIC';
+
+  @override
   String get skyTitle => 'Why is the sky blue?';
 
   @override
@@ -92,6 +98,20 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get interestDescription =>
       'Compound interest lets you earn returns on both your original money and previous returns.';
+
+  @override
+  String get fractionsTitle => 'How else can you write one half?';
+
+  @override
+  String get fractionsDescription =>
+      'Follow the shaded half of a strip as you divide it into smaller pieces.';
+
+  @override
+  String get tempoTitle => 'What is tempo?';
+
+  @override
+  String get tempoDescription =>
+      'Tap along with the metronome as it speeds up from 60 to 120 beats per minute.';
 
   @override
   String get testKnowledge => 'Test Your Knowledge';
@@ -180,6 +200,40 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get quizInterestExplanation =>
       'Each period’s interest is added to the balance that earns interest in the next period.';
+
+  @override
+  String get quizFractionsQuestion =>
+      'A strip has eight equal pieces. Which fraction covers half the strip?';
+
+  @override
+  String get oneEighth => '1/8';
+
+  @override
+  String get fourEighths => '4/8';
+
+  @override
+  String get sixEighths => '6/8';
+
+  @override
+  String get quizFractionsExplanation =>
+      'Four of the eight equal pieces cover half the strip, so 4/8 equals 1/2.';
+
+  @override
+  String get quizTempoQuestion =>
+      'At 120 beats per minute, how many beats do you tap each second?';
+
+  @override
+  String get oneBeat => 'One beat';
+
+  @override
+  String get twoBeats => 'Two beats';
+
+  @override
+  String get fourBeats => 'Four beats';
+
+  @override
+  String get quizTempoExplanation =>
+      'A minute has 60 seconds. Divide 120 beats by 60 to get two beats per second.';
 
   @override
   String get quizCorrect => 'Correct!';
