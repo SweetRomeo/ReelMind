@@ -4,7 +4,7 @@ import '../l10n/app_localizations.dart';
 import '../models/quiz_question.dart';
 import '../theme/app_theme.dart';
 
-enum QuizAction { nextLesson, replay }
+enum QuizAction { nextLesson, replay, viewProgress }
 
 class QuizScreen extends StatefulWidget {
   final QuizQuestion question;

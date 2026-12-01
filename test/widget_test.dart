@@ -393,6 +393,73 @@ void main() {
     },
   );
 
+  testWidgets(
+    'Progress links a skipped quiz and counts the out-of-order finish',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(320, 568));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final store = QuizProgressStore();
+      for (final id in LessonId.values) {
+        if (id != LessonId.apiIntro && id != LessonId.mapScale) {
+          await store.save(id, isCorrect: true);
+        }
+      }
+      await restartApp(tester);
+      await selectLanguage(tester, 'Türkçe');
+      await tester.tap(find.byTooltip('Dersler'));
+      await tester.pumpAndSettle();
+      final map = find.widgetWithText(
+        ListTile,
+        'Haritada mesafe nasıl ölçülür?',
+      );
+      await tester.scrollUntilVisible(
+        map,
+        100,
+        scrollable: find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      await tester.tap(map);
+      await tester.pumpAndSettle();
+
+      Future<void> tap(String label) async {
+        final button = find.text(label);
+        if (button.hitTestable().evaluate().isEmpty) {
+          await tester.ensureVisible(button);
+          await tester.pumpAndSettle();
+        }
+        await tester.tap(button);
+        await tester.pumpAndSettle();
+      }
+
+      await tap('Bilgini Test Et');
+      expect(find.text('İlerlememi gör'), findsNothing);
+      await tap('8 km');
+      await tap('İlerlememi gör');
+      final sheet = find.byType(BottomSheet);
+      Finder summary(String label) =>
+          find.descendant(of: sheet, matching: find.text(label));
+      expect(
+        summary('Yanıtlanan ${total - 1}/$total · Doğru ${total - 1}/$total'),
+        findsOneWidget,
+      );
+      await tap('“API nedir?” dersiyle devam et');
+      expect(find.text('2/$total'), findsOneWidget);
+      await tap('Bilgini Test Et');
+      await tap('Uygulamaların veri alışverişi yapmasını sağlamak');
+      await tap('İlerlememi gör');
+      expect(
+        summary('Yanıtlanan $total/$total · Doğru $total/$total'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('dersiyle devam et'), findsNothing);
+      expect(find.textContaining('Yanlışları tekrar çöz'), findsNothing);
+      await tap('Akışa dön');
+      expect(find.text('2/$total'), findsOneWidget);
+    },
+  );
+
   testWidgets('Feed does not overflow on small phones', (tester) async {
     await tester.binding.setSurfaceSize(const Size(320, 568));
 

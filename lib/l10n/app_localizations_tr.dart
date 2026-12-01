@@ -219,6 +219,17 @@ class AppLocalizationsTr extends AppLocalizations {
   String get lessonOverview => 'Dersler';
 
   @override
+  String get lessonProgress => 'Ders ilerlemen';
+
+  @override
+  String get viewProgress => 'İlerlememi gör';
+
+  @override
+  String continueWithLesson(String title) {
+    return '“$title” dersiyle devam et';
+  }
+
+  @override
   String get saveLesson => 'Dersi kaydet';
 
   @override

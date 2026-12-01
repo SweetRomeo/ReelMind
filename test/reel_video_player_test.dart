@@ -444,8 +444,17 @@ void main() {
       await tapLabel('8 km');
       expect(find.text('Correct!'), findsOneWidget);
       expect(find.text('Next lesson'), findsNothing);
+      await tapLabel('View progress');
+      expect(find.text('Lesson progress'), findsOneWidget);
+      expect(find.textContaining('Continue with'), findsNothing);
+      expect(fake.playingIds, isEmpty);
+      await tapLabel('Retry missed questions (1)');
+      expect(fake.playingIds, isEmpty);
+      await tapLabel('Interest earned on previous interest');
+      await tapLabel('See results');
+      expect(find.text('1 of 1 correct'), findsOneWidget);
       await tapLabel('Back to feed');
-      expect(find.text('Answered 6/6 · Correct 5/6'), findsOneWidget);
+      expect(find.text('Answered 6/6 · Correct 6/6'), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
     },

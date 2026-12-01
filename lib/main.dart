@@ -252,24 +252,27 @@ class _VideoFeedScreenState extends State<VideoFeedScreen> {
             activeIndex: _activeIndex,
           ),
         );
-        if (!mounted) return;
-        switch (choice) {
-          case OpenLesson(:final index):
-            if (index != _activeIndex) _pageController.jumpToPage(index);
-          case ReviewMistakes(:final lessons):
-            await Navigator.of(context).push<void>(
-              MaterialPageRoute(
-                builder: (routeContext) => MistakeReviewScreen(
-                  lessons: lessons,
-                  onAnswer: (id, correct) =>
-                      _saveAnswer(routeContext, id, correct),
-                ),
-              ),
-            );
-          case null:
-            break;
-        }
+        await _handleLessonChoice(choice);
       });
+
+  Future<void> _handleLessonChoice(LessonOverviewChoice? choice) async {
+    if (!mounted) return;
+    switch (choice) {
+      case OpenLesson(:final index):
+        if (index != _activeIndex) _pageController.jumpToPage(index);
+      case ReviewMistakes(:final lessons):
+        await Navigator.of(context).push<void>(
+          MaterialPageRoute(
+            builder: (routeContext) => MistakeReviewScreen(
+              lessons: lessons,
+              onAnswer: (id, correct) => _saveAnswer(routeContext, id, correct),
+            ),
+          ),
+        );
+      case null:
+        break;
+    }
+  }
 
   Future<void> _openAccount() => _whileFeedPaused<void>(
     () => Navigator.of(context).push<void>(
@@ -385,6 +388,13 @@ class _VideoFeedScreenState extends State<VideoFeedScreen> {
         final lessonId = reel.id;
         final l10n = AppLocalizations.of(context)!;
         final question = quizForReel(lessonId, l10n);
+        final showProgress =
+            index == reels.length - 1 ||
+            (!_results.containsKey(lessonId) &&
+                reels.every(
+                  (item) =>
+                      item.id == lessonId || _results.containsKey(item.id),
+                ));
 
         // Allow the video widget to receive isActive = false
         // before opening the quiz screen.
@@ -396,16 +406,27 @@ class _VideoFeedScreenState extends State<VideoFeedScreen> {
           MaterialPageRoute(
             builder: (context) => QuizScreen(
               question: question,
-              onNext: index + 1 < reels.length
-                  ? () => Navigator.pop(context, QuizAction.nextLesson)
-                  : null,
+              nextLabel: showProgress ? l10n.viewProgress : l10n.nextLesson,
+              onNext: () => Navigator.pop(
+                context,
+                showProgress ? QuizAction.viewProgress : QuizAction.nextLesson,
+              ),
               hasVideo: reel.videoSource != null,
               onAnswer: (correct) => _saveAnswer(context, lessonId, correct),
             ),
           ),
         );
-        if (mounted && action == QuizAction.nextLesson) {
+        if (!mounted) return null;
+        if (action == QuizAction.nextLesson) {
           _pageController.jumpToPage(index + 1);
+        } else if (action == QuizAction.viewProgress) {
+          final choice = await showModalBottomSheet<LessonOverviewChoice>(
+            context: context,
+            isScrollControlled: true,
+            builder: (_) =>
+                LessonProgressSummary(reels: reels, results: _results),
+          );
+          await _handleLessonChoice(choice);
         }
         return action;
       });
@@ -414,13 +435,7 @@ class _VideoFeedScreenState extends State<VideoFeedScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final reels = buildReels(l10n);
-    final lessonIds = reels.map((reel) => reel.id).toSet();
-    final outcomes = lessonIds.map((id) => _results[id]).whereType<bool>();
-    final progressSummary = l10n.progressSummary(
-      outcomes.length,
-      outcomes.where((isCorrect) => isCorrect).length,
-      lessonIds.length,
-    );
+    final progressSummary = lessonProgressLabel(l10n, reels, _results);
 
     return Scaffold(
       backgroundColor: Colors.black,
