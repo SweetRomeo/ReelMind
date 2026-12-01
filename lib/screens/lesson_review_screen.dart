@@ -5,8 +5,8 @@ import '../l10n/app_localizations.dart';
 import '../models/learning_reel.dart';
 import 'quiz_screen.dart';
 
-class MistakeReviewScreen extends StatefulWidget {
-  const MistakeReviewScreen({
+class LessonReviewScreen extends StatefulWidget {
+  const LessonReviewScreen({
     super.key,
     required this.lessons,
     required this.onAnswer,
@@ -16,10 +16,10 @@ class MistakeReviewScreen extends StatefulWidget {
   final Future<void> Function(LessonId lesson, bool correct) onAnswer;
 
   @override
-  State<MistakeReviewScreen> createState() => _MistakeReviewScreenState();
+  State<LessonReviewScreen> createState() => _LessonReviewScreenState();
 }
 
-class _MistakeReviewScreenState extends State<MistakeReviewScreen> {
+class _LessonReviewScreenState extends State<LessonReviewScreen> {
   late List<LessonId> _round = widget.lessons;
   final _missed = <LessonId>[];
   int _index = 0;

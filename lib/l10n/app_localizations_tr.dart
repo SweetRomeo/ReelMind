@@ -239,6 +239,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get savedLessons => 'Kaydedilenler';
 
   @override
+  String startQuizRound(int count) {
+    return 'Test turuna başla ($count soru)';
+  }
+
+  @override
   String get unansweredLessons => 'Yanıtlanmamış testler';
 
   @override

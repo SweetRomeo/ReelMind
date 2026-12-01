@@ -239,6 +239,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get savedLessons => 'Saved lessons';
 
   @override
+  String startQuizRound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Practice $count questions',
+      one: 'Practice 1 question',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get unansweredLessons => 'Unanswered quizzes';
 
   @override

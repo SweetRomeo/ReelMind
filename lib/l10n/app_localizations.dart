@@ -512,6 +512,12 @@ abstract class AppLocalizations {
   /// **'Saved lessons'**
   String get savedLessons;
 
+  /// No description provided for @startQuizRound.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Practice 1 question} other{Practice {count} questions}}'**
+  String startQuizRound(int count);
+
   /// No description provided for @unansweredLessons.
   ///
   /// In en, this message translates to:

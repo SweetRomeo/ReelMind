@@ -18,8 +18,8 @@ final class OpenLesson extends LessonOverviewChoice {
   final int index;
 }
 
-final class ReviewMistakes extends LessonOverviewChoice {
-  const ReviewMistakes(this.lessons);
+final class ReviewLessons extends LessonOverviewChoice {
+  const ReviewLessons(this.lessons);
   final List<LessonId> lessons;
 }
 
@@ -86,7 +86,7 @@ class LessonProgressSummary extends StatelessWidget {
               ),
             if (missed.isNotEmpty)
               OutlinedButton.icon(
-                onPressed: () => Navigator.pop(context, ReviewMistakes(missed)),
+                onPressed: () => Navigator.pop(context, ReviewLessons(missed)),
                 icon: const Icon(Icons.replay),
                 label: Text(l10n.reviewMistakes(missed.length)),
               ),
@@ -169,11 +169,25 @@ class _LessonOverviewState extends State<LessonOverview> {
               ],
             ),
           ),
-          if (!_savedOnly && !_unansweredOnly && missed.isNotEmpty)
+          if (_savedOnly && visibleLessons.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: FilledButton.icon(
+                onPressed: () => Navigator.pop(
+                  context,
+                  ReviewLessons([
+                    for (final (_, reel) in visibleLessons) reel.id,
+                  ]),
+                ),
+                icon: const Icon(Icons.quiz_outlined),
+                label: Text(l10n.startQuizRound(visibleLessons.length)),
+              ),
+            )
+          else if (!_savedOnly && !_unansweredOnly && missed.isNotEmpty)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
               child: OutlinedButton.icon(
-                onPressed: () => Navigator.pop(context, ReviewMistakes(missed)),
+                onPressed: () => Navigator.pop(context, ReviewLessons(missed)),
                 icon: const Icon(Icons.replay),
                 label: Text(l10n.reviewMistakes(missed.length)),
               ),

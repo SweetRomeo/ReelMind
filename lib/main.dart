@@ -11,8 +11,8 @@ import 'l10n/app_localizations.dart';
 import 'models/learning_reel.dart';
 import 'screens/account_screen.dart';
 import 'screens/lesson_overview.dart';
+import 'screens/lesson_review_screen.dart';
 import 'screens/lesson_transcript.dart';
-import 'screens/mistake_review_screen.dart';
 import 'screens/quiz_screen.dart';
 import 'theme/app_theme.dart';
 import 'widgets/reel_video_player.dart';
@@ -260,10 +260,10 @@ class _VideoFeedScreenState extends State<VideoFeedScreen> {
     switch (choice) {
       case OpenLesson(:final index):
         if (index != _activeIndex) _pageController.jumpToPage(index);
-      case ReviewMistakes(:final lessons):
+      case ReviewLessons(:final lessons):
         await Navigator.of(context).push<void>(
           MaterialPageRoute(
-            builder: (routeContext) => MistakeReviewScreen(
+            builder: (routeContext) => LessonReviewScreen(
               lessons: lessons,
               onAnswer: (id, correct) => _saveAnswer(routeContext, id, correct),
             ),

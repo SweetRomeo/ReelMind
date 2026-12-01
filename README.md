@@ -8,6 +8,8 @@ The person icon in the feed opens email registration and sign-in. Guest quiz ans
 
 Tap the bookmark on a lesson to save or remove it. Open **Lessons → Saved lessons** to revisit a saved lesson. Guest bookmarks stay on the device. Account bookmarks load when you sign in on another device.
 
+In **Saved lessons**, start a practice round to answer one question per listed lesson. Select **Unanswered quizzes** first to focus on the ones you have left. Each answer updates your quiz progress, even if you leave the round early.
+
 ### Run the account service locally
 
 From the project root on Windows, use Python 3.10 or later to start the Django API and its SQLite database.
