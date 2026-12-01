@@ -88,5 +88,22 @@
       "tr": "Şimdi dakikada yüz yirmi vuruşa geçelim. Tempo iki katına çıktı. Artık her saniyede iki vuruş duyuyorsun.",
       "en": "Now try a hundred and twenty beats per minute. The tempo has doubled. You hear two beats every second."
     }
+  ],
+  "scale": [
+    {
+      "start": 0,
+      "tr": "Haritada göl ile köy ne kadar uzakta? Ölçek çubuğunun bir bölümü gerçekte iki kilometreyi gösteriyor.",
+      "en": "How far is the lake from the village? One section of the scale bar represents two kilometers on the ground."
+    },
+    {
+      "start": 8,
+      "tr": "Gölden köye düz bir çizgi çek. Ölçeğin bir bölümünü bu çizgi boyunca uç uca yerleştir. Tam üç kez sığıyor.",
+      "en": "Draw a straight line from the lake to the village. One scale section fits along it three times."
+    },
+    {
+      "start": 17,
+      "tr": "Üç bölümün her biri iki kilometre. Gölden köye kuş uçuşu mesafe altı kilometre.",
+      "en": "Three times two is six. The straight-line distance from the lake to the village is six kilometers."
+    }
   ]
 }

@@ -5,6 +5,7 @@ import argparse, json, math, os, shutil, subprocess, tempfile, wave
 from PIL import Image, ImageDraw, ImageFont
 from fractions_reel import render_fractions
 from interest_reel import render_interest
+from map_scale_reel import render_scale
 from sky_reel import render_sky
 from tempo_reel import add_metronome, render_tempo
 
@@ -146,6 +147,7 @@ if __name__ == '__main__':
         'interest': ('compound_interest', render_interest),
         'fractions': ('equivalent_fractions', render_fractions),
         'tempo': ('musical_tempo', render_tempo),
+        'scale': ('map_scale', render_scale),
     }
     parser.add_argument('--lesson', choices=[*lessons, 'both', 'all'], default='api')
     args = parser.parse_args()

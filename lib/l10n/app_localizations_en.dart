@@ -162,6 +162,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get music => 'MUSIC';
 
   @override
+  String get geography => 'GEOGRAPHY';
+
+  @override
   String get skyTitle => 'Why is the sky blue?';
 
   @override
@@ -195,6 +198,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get tempoDescription =>
       'Tap along with the metronome as it speeds up from 60 to 120 beats per minute.';
+
+  @override
+  String get scaleTitle => 'How do you measure distance on a map?';
+
+  @override
+  String get scaleDescription =>
+      'Use a scale bar to measure the straight-line distance from a lake to a village.';
 
   @override
   String get testKnowledge => 'Test Your Knowledge';
@@ -368,6 +378,23 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get quizTempoExplanation =>
       'A minute has 60 seconds. Divide 120 beats by 60 to get two beats per second.';
+
+  @override
+  String get quizScaleQuestion =>
+      'Each section of a scale bar represents 2 km. How far is a line that spans four sections?';
+
+  @override
+  String get fourKilometers => '4 km';
+
+  @override
+  String get sixKilometers => '6 km';
+
+  @override
+  String get eightKilometers => '8 km';
+
+  @override
+  String get quizScaleExplanation =>
+      'Four sections at 2 km each give a distance of 4 × 2 = 8 km.';
 
   @override
   String get quizCorrect => 'Correct!';

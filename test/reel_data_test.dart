@@ -88,6 +88,8 @@ void main() {
       expect(turkishReels[3].title, tr.fractionsTitle);
       expect(englishReels[4].category, en.music);
       expect(turkishReels[4].title, tr.tempoTitle);
+      expect(englishReels[5].category, en.geography);
+      expect(turkishReels[5].title, tr.scaleTitle);
     },
   );
 }

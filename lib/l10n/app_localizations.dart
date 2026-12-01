@@ -374,6 +374,12 @@ abstract class AppLocalizations {
   /// **'MUSIC'**
   String get music;
 
+  /// No description provided for @geography.
+  ///
+  /// In en, this message translates to:
+  /// **'GEOGRAPHY'**
+  String get geography;
+
   /// No description provided for @skyTitle.
   ///
   /// In en, this message translates to:
@@ -433,6 +439,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap along with the metronome as it speeds up from 60 to 120 beats per minute.'**
   String get tempoDescription;
+
+  /// No description provided for @scaleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How do you measure distance on a map?'**
+  String get scaleTitle;
+
+  /// No description provided for @scaleDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a scale bar to measure the straight-line distance from a lake to a village.'**
+  String get scaleDescription;
 
   /// No description provided for @testKnowledge.
   ///
@@ -739,6 +757,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A minute has 60 seconds. Divide 120 beats by 60 to get two beats per second.'**
   String get quizTempoExplanation;
+
+  /// No description provided for @quizScaleQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Each section of a scale bar represents 2 km. How far is a line that spans four sections?'**
+  String get quizScaleQuestion;
+
+  /// No description provided for @fourKilometers.
+  ///
+  /// In en, this message translates to:
+  /// **'4 km'**
+  String get fourKilometers;
+
+  /// No description provided for @sixKilometers.
+  ///
+  /// In en, this message translates to:
+  /// **'6 km'**
+  String get sixKilometers;
+
+  /// No description provided for @eightKilometers.
+  ///
+  /// In en, this message translates to:
+  /// **'8 km'**
+  String get eightKilometers;
+
+  /// No description provided for @quizScaleExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Four sections at 2 km each give a distance of 4 × 2 = 8 km.'**
+  String get quizScaleExplanation;
 
   /// No description provided for @quizCorrect.
   ///

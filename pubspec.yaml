@@ -79,6 +79,8 @@ flutter:
     - assets/videos/equivalent_fractions_en_001.mp4
     - assets/videos/musical_tempo_tr_001.mp4
     - assets/videos/musical_tempo_en_001.mp4
+    - assets/videos/map_scale_tr_001.mp4
+    - assets/videos/map_scale_en_001.mp4
 
   # To add assets to your application, add an assets section, like this:
   # assets:

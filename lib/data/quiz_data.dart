@@ -49,5 +49,16 @@ QuizQuestion quizForReel(LessonId id, AppLocalizations l10n) {
         correctIndex: 1,
         explanation: l10n.quizTempoExplanation,
       );
+    case LessonId.mapScale:
+      return QuizQuestion(
+        question: l10n.quizScaleQuestion,
+        options: [
+          l10n.fourKilometers,
+          l10n.sixKilometers,
+          l10n.eightKilometers,
+        ],
+        correctIndex: 2,
+        explanation: l10n.quizScaleExplanation,
+      );
   }
 }

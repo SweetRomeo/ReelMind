@@ -434,9 +434,18 @@ void main() {
       await tapLabel('Test Your Knowledge');
       await tapLabel('Two beats');
       expect(find.text('Correct!'), findsOneWidget);
+      await tapLabel('Next lesson');
+      expect(
+        find.text('How do you measure distance on a map?'),
+        findsOneWidget,
+      );
+      expect(fake.volumes[fake.playingIds.single], 1);
+      await tapLabel('Test Your Knowledge');
+      await tapLabel('8 km');
+      expect(find.text('Correct!'), findsOneWidget);
       expect(find.text('Next lesson'), findsNothing);
       await tapLabel('Back to feed');
-      expect(find.text('Answered 5/5 · Correct 4/5'), findsOneWidget);
+      expect(find.text('Answered 6/6 · Correct 5/6'), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
     },

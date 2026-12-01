@@ -162,6 +162,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get music => 'MÜZİK';
 
   @override
+  String get geography => 'COĞRAFYA';
+
+  @override
   String get skyTitle => 'Gökyüzü neden mavidir?';
 
   @override
@@ -195,6 +198,13 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get tempoDescription =>
       'Metronom dakikada 60 vuruştan 120 vuruşa hızlanırken parmağınla tempo tut.';
+
+  @override
+  String get scaleTitle => 'Haritada mesafe nasıl ölçülür?';
+
+  @override
+  String get scaleDescription =>
+      'Göl ile köy arasındaki kuş uçuşu mesafeyi ölçek çubuğuyla ölç.';
 
   @override
   String get testKnowledge => 'Bilgini Test Et';
@@ -370,6 +380,23 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get quizTempoExplanation =>
       'Bir dakika 60 saniyedir. 120 vuruşu 60\'a böldüğünde saniyede iki vuruş elde edersin.';
+
+  @override
+  String get quizScaleQuestion =>
+      'Ölçeğin her bölümü 2 km’yi gösteriyor. Dört bölüm uzunluğundaki bir çizgi kaç kilometreyi gösterir?';
+
+  @override
+  String get fourKilometers => '4 km';
+
+  @override
+  String get sixKilometers => '6 km';
+
+  @override
+  String get eightKilometers => '8 km';
+
+  @override
+  String get quizScaleExplanation =>
+      'Her bölüm 2 km olduğuna göre dört bölüm 4 × 2 = 8 km eder.';
 
   @override
   String get quizCorrect => 'Doğru!';
