@@ -1,0 +1,4 @@
+Django>=5.2.8,<5.3
+djangorestframework>=3.16,<4
+django-rest-knox>=5.0.2,<6
+django-cors-headers>=4.7,<5

@@ -10,6 +10,89 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get account => 'Account';
+
+  @override
+  String get signIn => 'Sign in';
+
+  @override
+  String get register => 'Create account';
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String get email => 'Email address';
+
+  @override
+  String get password => 'Password';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
+  String get useExistingAccount => 'Already have an account? Sign in';
+
+  @override
+  String get openRegistration => 'New here? Create an account';
+
+  @override
+  String get guestProgressHint =>
+      'Guest answers stay on this device. Sign in to save new answers to your account.';
+
+  @override
+  String get accountProgressHint =>
+      'Your quiz answers are saved to this account and are available when you sign in on another device.';
+
+  @override
+  String get invalidEmail => 'Enter a valid email address.';
+
+  @override
+  String get enterPassword => 'Enter your password.';
+
+  @override
+  String get registrationPassword =>
+      'Use 8 to 128 characters for your password.';
+
+  @override
+  String get incorrectCredentials =>
+      'Check your email and password, then try again.';
+
+  @override
+  String get registrationFailed =>
+      'Check your email address and password to create your account.';
+
+  @override
+  String get emailInUse =>
+      'This email is already registered. Sign in to continue.';
+
+  @override
+  String get sessionExpired =>
+      'Your session has expired. Sign in again to save answers to your account.';
+
+  @override
+  String get tooManyAttempts => 'Too many attempts. Try again in a minute.';
+
+  @override
+  String get accountUnavailable =>
+      'Couldn\'t reach the account service. Try again.';
+
+  @override
+  String get accountStorageFailed =>
+      'Couldn\'t update the saved session on this device. Try again.';
+
+  @override
+  String get accountNotConfigured =>
+      'The account service hasn\'t been configured for this build.';
+
+  @override
+  String get restoreAccountFailed =>
+      'Your saved session couldn\'t be restored. You\'re using guest mode for now.';
+
+  @override
   String get language => 'Language';
 
   @override
