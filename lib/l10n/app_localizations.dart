@@ -458,6 +458,42 @@ abstract class AppLocalizations {
   /// **'Lessons'**
   String get lessonOverview;
 
+  /// No description provided for @reviewMistakes.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry missed questions ({count})'**
+  String reviewMistakes(int count);
+
+  /// No description provided for @reviewQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Review · {number}/{total}'**
+  String reviewQuestion(int number, int total);
+
+  /// No description provided for @nextQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Next question'**
+  String get nextQuestion;
+
+  /// No description provided for @seeResults.
+  ///
+  /// In en, this message translates to:
+  /// **'See results'**
+  String get seeResults;
+
+  /// No description provided for @reviewComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Review complete'**
+  String get reviewComplete;
+
+  /// No description provided for @reviewScore.
+  ///
+  /// In en, this message translates to:
+  /// **'{correct} of {total} correct'**
+  String reviewScore(int correct, int total);
+
   /// No description provided for @progressSummary.
   ///
   /// In en, this message translates to:

@@ -209,6 +209,30 @@ class AppLocalizationsTr extends AppLocalizations {
   String get lessonOverview => 'Dersler';
 
   @override
+  String reviewMistakes(int count) {
+    return 'Yanlışları tekrar çöz ($count)';
+  }
+
+  @override
+  String reviewQuestion(int number, int total) {
+    return 'Tekrar · $number/$total';
+  }
+
+  @override
+  String get nextQuestion => 'Sonraki soru';
+
+  @override
+  String get seeResults => 'Sonucu gör';
+
+  @override
+  String get reviewComplete => 'Tekrar tamamlandı';
+
+  @override
+  String reviewScore(int correct, int total) {
+    return '$total soruda $correct doğru';
+  }
+
+  @override
   String progressSummary(int answered, int correct, int total) {
     return 'Yanıtlanan $answered/$total · Doğru $correct/$total';
   }

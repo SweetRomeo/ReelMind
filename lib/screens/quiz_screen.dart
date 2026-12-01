@@ -8,7 +8,9 @@ enum QuizAction { nextLesson, replay }
 
 class QuizScreen extends StatefulWidget {
   final QuizQuestion question;
-  final bool hasNextLesson;
+  final String? title;
+  final String? nextLabel;
+  final VoidCallback? onNext;
   final bool hasVideo;
   final Future<void> Function(bool isCorrect) onAnswer;
 
@@ -16,7 +18,9 @@ class QuizScreen extends StatefulWidget {
     super.key,
     required this.question,
     required this.onAnswer,
-    required this.hasNextLesson,
+    this.title,
+    this.nextLabel,
+    this.onNext,
     required this.hasVideo,
   });
 
@@ -57,7 +61,7 @@ class _QuizScreenState extends State<QuizScreen> {
 
     final screen = Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: Text(l10n.testKnowledge)),
+      appBar: AppBar(title: Text(widget.title ?? l10n.testKnowledge)),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -132,12 +136,11 @@ class _QuizScreenState extends State<QuizScreen> {
                     const SizedBox(height: 12),
                     Text(question.explanation),
                     const SizedBox(height: 24),
-                    if (widget.hasNextLesson)
+                    if (widget.onNext != null)
                       FilledButton.icon(
-                        onPressed: () =>
-                            Navigator.pop(context, QuizAction.nextLesson),
+                        onPressed: widget.onNext,
                         icon: const Icon(Icons.arrow_forward),
-                        label: Text(l10n.nextLesson),
+                        label: Text(widget.nextLabel ?? l10n.nextLesson),
                       ),
                     if (!isCorrect && widget.hasVideo)
                       OutlinedButton.icon(

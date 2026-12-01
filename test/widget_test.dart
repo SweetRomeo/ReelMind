@@ -328,4 +328,61 @@ void main() {
     expect(find.text('Current scene'), findsNothing);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('Turkish review retries only the latest incorrect answers', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(320, 568));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final store = QuizProgressStore();
+    await store.save(LessonId.skyColor, isCorrect: false);
+    await store.save(LessonId.apiIntro, isCorrect: true);
+    await store.save(LessonId.musicalTempo, isCorrect: false);
+    await tester.pumpWidget(const ReelMindApp());
+    await tester.pumpAndSettle();
+    await selectLanguage(tester, 'Türkçe');
+    await tester.tap(find.byTooltip('Dersler'));
+    await tester.pumpAndSettle();
+    final apiLesson = find.widgetWithText(ListTile, 'API nedir?');
+    await tester.ensureVisible(apiLesson);
+    await tester.tap(apiLesson);
+    await tester.pumpAndSettle();
+    expect(find.text('API nedir?'), findsOneWidget);
+
+    Future<void> tap(String text) async {
+      final target = find.text(text);
+      await tester.ensureVisible(target);
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+
+    await tester.tap(find.byTooltip('Dersler'));
+    await tester.pumpAndSettle();
+    await tap('Yanlışları tekrar çöz (2)');
+    expect(find.text('Tekrar · 1/2'), findsOneWidget);
+    await tap('Mavi');
+    await tap('Sonraki soru');
+    expect(find.text('Tekrar · 2/2'), findsOneWidget);
+    await tap('Bir vuruş');
+    await tap('Sonucu gör');
+    expect(find.text('2 soruda 1 doğru'), findsOneWidget);
+    await tap('Yanlışları tekrar çöz (1)');
+    expect(find.text('Tekrar · 1/1'), findsOneWidget);
+    await tap('İki vuruş');
+    await tap('Sonucu gör');
+    expect(find.text('1 soruda 1 doğru'), findsOneWidget);
+    expect(find.textContaining('Yanlışları tekrar çöz'), findsNothing);
+    await tap('Akışa dön');
+    expect(find.text('API nedir?'), findsOneWidget);
+    await restartApp(tester);
+    await tester.tap(find.byTooltip('Dersler'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Yanlışları tekrar çöz'), findsNothing);
+    expect(await store.load(), {
+      LessonId.skyColor: true,
+      LessonId.apiIntro: true,
+      LessonId.musicalTempo: true,
+    });
+    expect(tester.takeException(), isNull);
+  });
 }
