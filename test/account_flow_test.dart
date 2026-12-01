@@ -181,6 +181,42 @@ void main() {
   );
 
   testWidgets(
+    'Saved practice uses account bookmarks and keeps submitted answers on exit',
+    (tester) async {
+      await SavedLessonStore().setSaved(LessonId.skyColor, true);
+      final session = AccountSession(
+        'test',
+        'one@example.test',
+        {LessonId.apiIntro: true},
+        savedLessons: {LessonId.apiIntro, LessonId.mapScale},
+      );
+      accounts.current = session;
+      await tester.pumpWidget(ReelMindApp(accountService: accounts));
+      await tester.pumpAndSettle();
+
+      Future<void> tap(String label) async {
+        final target = find.text(label);
+        await tester.ensureVisible(target);
+        await tester.tap(target);
+        await tester.pumpAndSettle();
+      }
+
+      await tester.tap(find.byTooltip('Lessons'));
+      await tester.pumpAndSettle();
+      await tap('Saved lessons');
+      await tap('Unanswered quizzes');
+      expect(find.text('Practice 1 question'), findsOneWidget);
+      await tap('Unanswered quizzes');
+      await tap('Practice 2 questions');
+      await tap('Charge a device battery');
+      await tap('Next question');
+      await tap('Back to feed');
+      expect(session.results, {LessonId.apiIntro: false});
+      expect(await QuizProgressStore().load(), isEmpty);
+    },
+  );
+
+  testWidgets(
     'Account review can retry a failed save and resume after an early exit',
     (tester) async {
       final store = QuizProgressStore();

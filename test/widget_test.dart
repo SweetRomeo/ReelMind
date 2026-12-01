@@ -394,6 +394,69 @@ void main() {
   );
 
   testWidgets(
+    'Saved quiz practice follows the filtered list and retries only missed questions',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(320, 568));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final bookmarks = SavedLessonStore();
+      final progress = QuizProgressStore();
+      // Bookmarks can be added in a different order than the lessons in the feed.
+      for (final lesson in [
+        LessonId.mapScale,
+        LessonId.skyColor,
+        LessonId.apiIntro,
+      ]) {
+        await bookmarks.setSaved(lesson, true);
+      }
+      await progress.save(LessonId.skyColor, isCorrect: true);
+      await progress.save(LessonId.musicalTempo, isCorrect: false);
+      await restartApp(tester);
+      await selectLanguage(tester, 'Türkçe');
+
+      Future<void> tap(String label) async {
+        final target = find.text(label);
+        await tester.ensureVisible(target);
+        await tester.tap(target);
+        await tester.pumpAndSettle();
+      }
+
+      await tester.tap(find.byTooltip('Dersler'));
+      await tester.pumpAndSettle();
+      await tap('Kaydedilenler');
+      expect(find.text('Test turuna başla (3 soru)'), findsOneWidget);
+      await tap('Yanıtlanmamış testler');
+      await tap('Test turuna başla (2 soru)');
+      expect(find.text('Tekrar · 1/2'), findsOneWidget);
+      await tap('Cihazın bataryasını şarj etmek');
+      await tap('Sonraki soru');
+      expect(find.text('Tekrar · 2/2'), findsOneWidget);
+      await tap('8 km');
+      await tap('Sonucu gör');
+      expect(find.text('2 soruda 1 doğru'), findsOneWidget);
+      await tap('Yanlışları tekrar çöz (1)');
+      await tap('Uygulamaların veri alışverişi yapmasını sağlamak');
+      await tap('Sonucu gör');
+      expect(find.text('1 soruda 1 doğru'), findsOneWidget);
+      await tap('Akışa dön');
+      expect(await progress.load(), {
+        LessonId.skyColor: true,
+        LessonId.apiIntro: true,
+        LessonId.mapScale: true,
+        LessonId.musicalTempo: false,
+      });
+      await tester.tap(find.byTooltip('Dersler'));
+      await tester.pumpAndSettle();
+      await tap('Kaydedilenler');
+      await tap('Yanıtlanmamış testler');
+      expect(find.textContaining('Test turuna başla'), findsNothing);
+      expect(
+        find.text('Kaydettiğin tüm derslerin testlerini yanıtladın.'),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
     'Progress links a skipped quiz and counts the out-of-order finish',
     (tester) async {
       await tester.binding.setSurfaceSize(const Size(320, 568));

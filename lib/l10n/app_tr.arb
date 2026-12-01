@@ -70,6 +70,7 @@
   "saveLesson": "Dersi kaydet",
   "removeSavedLesson": "Kaydedilenlerden kaldır",
   "savedLessons": "Kaydedilenler",
+  "startQuizRound": "Test turuna başla ({count} soru)",
   "unansweredLessons": "Yanıtlanmamış testler",
   "allLessonsAnswered": "Tüm derslerin testlerini yanıtladın.",
   "allSavedLessonsAnswered": "Kaydettiğin tüm derslerin testlerini yanıtladın.",

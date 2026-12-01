@@ -75,6 +75,8 @@
   "saveLesson": "Save lesson",
   "removeSavedLesson": "Remove from saved lessons",
   "savedLessons": "Saved lessons",
+  "startQuizRound": "{count, plural, =1{Practice 1 question} other{Practice {count} questions}}",
+  "@startQuizRound": {"placeholders": {"count": {"type": "int"}}},
   "unansweredLessons": "Unanswered quizzes",
   "allLessonsAnswered": "You’ve answered every lesson’s quiz.",
   "allSavedLessonsAnswered": "You’ve answered the quiz for every saved lesson.",
