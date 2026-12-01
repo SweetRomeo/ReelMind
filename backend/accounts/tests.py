@@ -58,3 +58,32 @@ class AccountTests(APITestCase):
         self.assertEqual(self.client.post("/api/accounts/login", form, format="json").status_code, 401)
         self.assertEqual(self.client.put("/api/accounts/results/sky-color", {"correct": "false"}, format="json").status_code, 400)
         self.assertFalse(QuizResult.objects.exists())
+
+    def test_saved_lessons_sync_and_stay_with_their_account(self):
+        url = "/api/accounts/saved-lessons/sky-color"
+
+        def bookmark(saved):
+            return self.client.put(url, {"saved": saved}, format="json").status_code
+
+        self.assertEqual(bookmark(True), 401)
+        email = "bookmarks@example.test"
+        first_token = self.sign_up(email)
+        self.use(first_token)
+        self.assertEqual(bookmark(True), 204)
+        self.assertEqual(bookmark(True), 204)
+        self.assertEqual(bookmark("false"), 400)
+        login = self.client.post("/api/accounts/login",
+                                 {"email": email, "password": "demo-pass-123"}, format="json")
+        self.assertEqual(login.status_code, 200)
+        self.assertEqual(login.data["savedLessons"], ["sky-color"])
+        self.assertEqual(login.data["results"], {})
+
+        self.use(self.sign_up("other-bookmarks@example.test"))
+        self.assertEqual(self.client.get("/api/accounts/me").data["savedLessons"], [])
+        self.assertEqual(bookmark(False), 204)
+        self.use(login.data["token"])
+        self.assertEqual(self.client.get("/api/accounts/me").data["savedLessons"], ["sky-color"])
+        self.assertEqual(bookmark(False), 204)
+        self.assertEqual(bookmark(False), 204)
+        self.use(first_token)
+        self.assertEqual(self.client.get("/api/accounts/me").data["savedLessons"], [])

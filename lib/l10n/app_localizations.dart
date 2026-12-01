@@ -161,13 +161,13 @@ abstract class AppLocalizations {
   /// No description provided for @guestProgressHint.
   ///
   /// In en, this message translates to:
-  /// **'Guest answers stay on this device. Sign in to save new answers to your account.'**
+  /// **'Guest answers and bookmarks stay on this device. Sign in to save new ones to your account.'**
   String get guestProgressHint;
 
   /// No description provided for @accountProgressHint.
   ///
   /// In en, this message translates to:
-  /// **'Your quiz answers are saved to this account and are available when you sign in on another device.'**
+  /// **'Sign in on another device to see your quiz answers and saved lessons.'**
   String get accountProgressHint;
 
   /// No description provided for @invalidEmail.
@@ -457,6 +457,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Lessons'**
   String get lessonOverview;
+
+  /// No description provided for @saveLesson.
+  ///
+  /// In en, this message translates to:
+  /// **'Save lesson'**
+  String get saveLesson;
+
+  /// No description provided for @removeSavedLesson.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from saved lessons'**
+  String get removeSavedLesson;
+
+  /// No description provided for @savedLessons.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved lessons'**
+  String get savedLessons;
+
+  /// No description provided for @noSavedLessons.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved lessons yet. Tap the bookmark on a lesson to find it here.'**
+  String get noSavedLessons;
+
+  /// No description provided for @savedLessonUpdateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t update your saved lessons. Try again.'**
+  String get savedLessonUpdateFailed;
 
   /// No description provided for @reviewMistakes.
   ///

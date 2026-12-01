@@ -6,6 +6,8 @@ A new Flutter project.
 
 The person icon in the feed opens email registration and sign-in. Guest quiz answers stay on the device. Signed-in answers belong to the account and load when the learner signs in on another device or reopens the app. Signing out returns to the device's guest progress and revokes that device's session.
 
+Tap the bookmark on a lesson to save or remove it. Open **Lessons → Saved lessons** to revisit a saved lesson. Guest bookmarks stay on the device. Account bookmarks load when you sign in on another device.
+
 ### Run the account service locally
 
 From the project root on Windows, use Python 3.10 or later to start the Django API and its SQLite database.

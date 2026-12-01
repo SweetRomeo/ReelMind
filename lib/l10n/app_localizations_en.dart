@@ -41,11 +41,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guestProgressHint =>
-      'Guest answers stay on this device. Sign in to save new answers to your account.';
+      'Guest answers and bookmarks stay on this device. Sign in to save new ones to your account.';
 
   @override
   String get accountProgressHint =>
-      'Your quiz answers are saved to this account and are available when you sign in on another device.';
+      'Sign in on another device to see your quiz answers and saved lessons.';
 
   @override
   String get invalidEmail => 'Enter a valid email address.';
@@ -207,6 +207,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lessonOverview => 'Lessons';
+
+  @override
+  String get saveLesson => 'Save lesson';
+
+  @override
+  String get removeSavedLesson => 'Remove from saved lessons';
+
+  @override
+  String get savedLessons => 'Saved lessons';
+
+  @override
+  String get noSavedLessons =>
+      'No saved lessons yet. Tap the bookmark on a lesson to find it here.';
+
+  @override
+  String get savedLessonUpdateFailed =>
+      'Couldn\'t update your saved lessons. Try again.';
 
   @override
   String reviewMistakes(int count) {

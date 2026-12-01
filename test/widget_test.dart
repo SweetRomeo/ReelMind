@@ -298,6 +298,43 @@ void main() {
     expect(find.text('2/$total'), findsOneWidget);
   });
 
+  testWidgets(
+    'Guest bookmarks survive restart and open the original lesson across languages',
+    (tester) async {
+      await restartApp(tester);
+      await tester.tap(find.byTooltip('Lessons'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Saved lessons'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('No saved lessons yet'), findsOneWidget);
+      await tester.tap(find.text('Saved lessons'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(ListTile, 'What is an API?'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Save lesson'));
+      await tester.pumpAndSettle();
+      await selectLanguage(tester, 'Türkçe');
+      await restartApp(tester);
+      await tester.tap(find.byTooltip('Dersler'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Kaydedilenler'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ListTile), findsOneWidget);
+      await tester.tap(find.byType(ListTile));
+      await tester.pumpAndSettle();
+      expect(find.text('2/$total'), findsOneWidget);
+      await tester.tap(find.byTooltip('Kaydedilenlerden kaldır'));
+      await tester.pumpAndSettle();
+      await restartApp(tester);
+      await tester.tap(find.byTooltip('Dersler'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Kaydedilenler'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Henüz ders kaydetmedin'), findsOneWidget);
+      expect(await QuizProgressStore().load(), isEmpty);
+    },
+  );
+
   testWidgets('Feed does not overflow on small phones', (tester) async {
     await tester.binding.setSurfaceSize(const Size(320, 568));
 
