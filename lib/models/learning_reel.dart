@@ -7,7 +7,8 @@ enum LessonId {
   apiIntro('api-intro', 'api'),
   compoundInterest('compound-interest', 'interest'),
   equivalentFractions('equivalent-fractions', 'fractions'),
-  musicalTempo('musical-tempo', 'tempo');
+  musicalTempo('musical-tempo', 'tempo'),
+  mapScale('map-scale', 'scale');
 
   const LessonId(this.storageId, this.narrationKey);
 

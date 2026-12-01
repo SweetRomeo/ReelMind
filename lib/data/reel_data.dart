@@ -62,5 +62,16 @@ List<LearningReel> buildReels(AppLocalizations l10n) {
         'assets/videos/musical_tempo_${language}_001.mp4',
       ),
     ),
+    LearningReel(
+      id: LessonId.mapScale,
+      category: l10n.geography,
+      title: l10n.scaleTitle,
+      description: l10n.scaleDescription,
+      icon: Icons.map_outlined,
+      color: const Color(0xFF356454),
+      videoSource: VideoSource.asset(
+        'assets/videos/map_scale_${language}_001.mp4',
+      ),
+    ),
   ];
 }

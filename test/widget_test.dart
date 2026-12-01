@@ -380,7 +380,7 @@ void main() {
       await tap(find.text('Kaydedilenler'));
       expect(find.byType(ListTile), findsOneWidget);
       await tap(find.byType(ListTile));
-      expect(find.text('$total/$total'), findsOneWidget);
+      expect(find.text('Tempo nedir?'), findsOneWidget);
 
       await tap(find.text('Bilgini Test Et'));
       await tap(find.text('İki vuruş'));
