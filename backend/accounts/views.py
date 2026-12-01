@@ -8,7 +8,7 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
-from .models import QuizResult
+from .models import QuizResult, SavedLesson
 
 
 class Credentials(serializers.Serializer):
@@ -18,7 +18,8 @@ class Credentials(serializers.Serializer):
 
 def account_data(user):
     results = QuizResult.objects.filter(learner=user).values_list("lesson", "correct")
-    return {"email": user.email, "results": dict(results)}
+    saved = SavedLesson.objects.filter(learner=user).values_list("lesson", flat=True)
+    return {"email": user.email, "results": dict(results), "savedLessons": list(saved)}
 
 
 def session_response(user, response_status):
@@ -74,4 +75,16 @@ def save_result(request, lesson):
     if type(correct) is not bool or len(lesson) > 64:
         return Response(status=status.HTTP_400_BAD_REQUEST)
     QuizResult.objects.update_or_create(learner=request.user, lesson=lesson, defaults={"correct": correct})
+    return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+@api_view(["PUT"])
+def set_lesson_saved(request, lesson):
+    saved = request.data.get("saved") if isinstance(request.data, dict) else None
+    if type(saved) is not bool or len(lesson) > 64:
+        return Response(status=status.HTTP_400_BAD_REQUEST)
+    if saved:
+        SavedLesson.objects.get_or_create(learner=request.user, lesson=lesson)
+    else:
+        SavedLesson.objects.filter(learner=request.user, lesson=lesson).delete()
     return Response(status=status.HTTP_204_NO_CONTENT)

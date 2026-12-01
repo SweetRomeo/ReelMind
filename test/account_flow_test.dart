@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reelmind/data/account_service.dart';
 import 'package:reelmind/data/quiz_progress_store.dart';
+import 'package:reelmind/data/saved_lesson_store.dart';
 import 'package:reelmind/main.dart';
 import 'package:reelmind/models/learning_reel.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -12,6 +15,7 @@ class _Accounts extends AccountService {
   AccountSession? current;
   bool expired = false;
   bool failNextSave = false;
+  Completer<void>? pendingBookmark;
 
   @override
   Future<AccountSession?> restore() async => current;
@@ -30,6 +34,22 @@ class _Accounts extends AccountService {
   Future<void> signOut(AccountSession session) async => current = null;
   @override
   Future<void> forget(String token) async => current = null;
+
+  @override
+  Future<void> setLessonSaved(
+    AccountSession session,
+    LessonId lesson,
+    bool saved,
+  ) async {
+    expect(session, same(current));
+    if (expired) throw AccountFailure.expired;
+    if (failNextSave) {
+      failNextSave = false;
+      throw AccountFailure.unavailable;
+    }
+    await pendingBookmark?.future;
+  }
+
   @override
   Future<void> save(
     AccountSession session,
@@ -112,6 +132,51 @@ void main() {
       expect(find.byTooltip('Sign in'), findsOneWidget);
       expect(find.textContaining('Your session has expired.'), findsOneWidget);
       expect(await QuizProgressStore().load(), isEmpty);
+    },
+  );
+
+  testWidgets(
+    'A retried account bookmark appears in the pending overview and stays separate from guest bookmarks',
+    (tester) async {
+      final store = SavedLessonStore();
+      await store.setSaved(LessonId.apiIntro, true);
+      accounts.current = AccountSession('test', 'one@example.test', {});
+      accounts.failNextSave = true;
+      await tester.pumpWidget(ReelMindApp(accountService: accounts));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Save lesson'));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining("Couldn't update your saved lessons"),
+        findsOneWidget,
+      );
+      expect(accounts.current!.savedLessons, isEmpty);
+      accounts.pendingBookmark = Completer<void>();
+      await tester.tap(find.byTooltip('Save lesson'));
+      await tester.pump();
+      await tester.tap(find.byTooltip('Lessons'));
+      await tester.pump();
+      accounts.pendingBookmark!.complete();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Saved lessons'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ListTile), findsOneWidget);
+      await tester.tap(find.widgetWithText(ListTile, 'Why is the sky blue?'));
+      await tester.pumpAndSettle();
+      expect(accounts.current!.savedLessons, {LessonId.skyColor});
+      expect(await store.load(), {LessonId.apiIntro});
+
+      accounts.expired = true;
+      await tester.tap(find.byTooltip('Remove from saved lessons'));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Sign in'), findsOneWidget);
+      expect(find.byTooltip('Save lesson'), findsOneWidget);
+      await tester.tap(find.byTooltip('Lessons'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Saved lessons'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ListTile), findsOneWidget);
+      expect(find.widgetWithText(ListTile, 'What is an API?'), findsOneWidget);
     },
   );
 

@@ -23,39 +23,62 @@ final class ReviewMistakes extends LessonOverviewChoice {
   final List<LessonId> lessons;
 }
 
-class LessonOverview extends StatelessWidget {
+class LessonOverview extends StatefulWidget {
   const LessonOverview({
     super.key,
     required this.reels,
     required this.results,
+    required this.savedLessons,
     required this.activeIndex,
   });
 
   final List<LearningReel> reels;
   final Map<LessonId, bool> results;
+  final Set<LessonId> savedLessons;
   final int activeIndex;
+
+  @override
+  State<LessonOverview> createState() => _LessonOverviewState();
+}
+
+class _LessonOverviewState extends State<LessonOverview> {
+  bool _savedOnly = false;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final missed = [
-      for (final reel in reels)
-        if (results[reel.id] == false) reel.id,
+      for (final reel in widget.reels)
+        if (widget.results[reel.id] == false) reel.id,
     ];
     return SafeArea(
       child: ListView(
         shrinkWrap: true,
         children: [
-          ListTile(
-            title: Semantics(
-              header: true,
-              child: Text(
-                l10n.lessonOverview,
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text(
+                    l10n.lessonOverview,
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                ),
+                FilterChip(
+                  label: Text(l10n.savedLessons),
+                  selected: _savedOnly,
+                  onSelected: (selected) =>
+                      setState(() => _savedOnly = selected),
+                ),
+              ],
             ),
           ),
-          if (missed.isNotEmpty)
+          if (!_savedOnly && missed.isNotEmpty)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
               child: OutlinedButton.icon(
@@ -64,14 +87,20 @@ class LessonOverview extends StatelessWidget {
                 label: Text(l10n.reviewMistakes(missed.length)),
               ),
             ),
-          for (final (index, reel) in reels.indexed)
-            ListTile(
-              leading: Icon(reel.icon),
-              title: Text(reel.title),
-              subtitle: Text(quizStatusLabel(l10n, results[reel.id])),
-              selected: index == activeIndex,
-              onTap: () => Navigator.pop(context, OpenLesson(index)),
+          if (_savedOnly && widget.savedLessons.isEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+              child: Text(l10n.noSavedLessons),
             ),
+          for (final (index, reel) in widget.reels.indexed)
+            if (!_savedOnly || widget.savedLessons.contains(reel.id))
+              ListTile(
+                leading: Icon(reel.icon),
+                title: Text(reel.title),
+                subtitle: Text(quizStatusLabel(l10n, widget.results[reel.id])),
+                selected: index == widget.activeIndex,
+                onTap: () => Navigator.pop(context, OpenLesson(index)),
+              ),
         ],
       ),
     );

@@ -41,11 +41,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get guestProgressHint =>
-      'Misafir yanıtların bu cihazda kalır. Yeni yanıtlarını hesabına kaydetmek için giriş yap.';
+      'Misafir olarak verdiğin yanıtlar ve kaydettiğin dersler bu cihazda kalır. Bundan sonrakileri hesabına kaydetmek için giriş yap.';
 
   @override
   String get accountProgressHint =>
-      'Test yanıtların hesabına kaydedilir. Başka bir cihazdan giriş yaptığında ilerlemeni görebilirsin.';
+      'Başka bir cihazdan giriş yaptığında test yanıtlarını ve kaydettiğin dersleri görebilirsin.';
 
   @override
   String get invalidEmail => 'Geçerli bir e-posta adresi yaz.';
@@ -207,6 +207,23 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get lessonOverview => 'Dersler';
+
+  @override
+  String get saveLesson => 'Dersi kaydet';
+
+  @override
+  String get removeSavedLesson => 'Kaydedilenlerden kaldır';
+
+  @override
+  String get savedLessons => 'Kaydedilenler';
+
+  @override
+  String get noSavedLessons =>
+      'Henüz ders kaydetmedin. Burada görmek istediğin dersin yer imi simgesine dokun.';
+
+  @override
+  String get savedLessonUpdateFailed =>
+      'Kaydedilen derslerin güncellenemedi. Tekrar dene.';
 
   @override
   String reviewMistakes(int count) {

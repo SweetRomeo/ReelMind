@@ -6,6 +6,7 @@ import 'data/language_preference_store.dart';
 import 'data/quiz_data.dart';
 import 'data/quiz_progress_store.dart';
 import 'data/reel_data.dart';
+import 'data/saved_lesson_store.dart';
 import 'l10n/app_localizations.dart';
 import 'models/learning_reel.dart';
 import 'screens/account_screen.dart';
@@ -22,6 +23,7 @@ void main() {
 
 typedef _SavedData = ({
   Map<LessonId, bool> guest,
+  Set<LessonId> guestSaved,
   AccountSession? account,
   bool restoreFailed,
 });
@@ -36,6 +38,7 @@ class ReelMindApp extends StatefulWidget {
 
 class _ReelMindAppState extends State<ReelMindApp> {
   final _progressStore = QuizProgressStore();
+  final _savedLessonStore = SavedLessonStore();
   final _languageStore = LanguagePreferenceStore();
   late final _accounts = widget.accountService ?? AccountService.configured();
   late Future<_SavedData> _initialResults = _loadSavedData();
@@ -43,9 +46,10 @@ class _ReelMindAppState extends State<ReelMindApp> {
   bool _isSavingLanguage = false;
 
   Future<_SavedData> _loadSavedData() async {
-    final (locale, results) = await (
+    final (locale, results, saved) = await (
       _languageStore.load(),
       _progressStore.load(),
+      _savedLessonStore.load(),
     ).wait;
     if (mounted && locale != _selectedLocale) {
       setState(() => _selectedLocale = locale);
@@ -53,11 +57,17 @@ class _ReelMindAppState extends State<ReelMindApp> {
     try {
       return (
         guest: results,
+        guestSaved: saved,
         account: await _accounts.restore(),
         restoreFailed: false,
       );
     } catch (_) {
-      return (guest: results, account: null, restoreFailed: true);
+      return (
+        guest: results,
+        guestSaved: saved,
+        account: null,
+        restoreFailed: true,
+      );
     }
   }
 
@@ -131,6 +141,8 @@ class _ReelMindAppState extends State<ReelMindApp> {
                 ? null
                 : (locale) => _changeLocale(context, locale),
             initialResults: snapshot.requireData.guest,
+            initialGuestSaved: snapshot.requireData.guestSaved,
+            onGuestLessonSaved: _savedLessonStore.setSaved,
             accounts: _accounts,
             initialAccount: snapshot.requireData.account,
             restoreFailed: snapshot.requireData.restoreFailed,
@@ -149,6 +161,8 @@ class VideoFeedScreen extends StatefulWidget {
   final Locale? selectedLocale;
   final ValueChanged<Locale?>? onLocaleChanged;
   final Map<LessonId, bool> initialResults;
+  final Set<LessonId> initialGuestSaved;
+  final Future<void> Function(LessonId, bool) onGuestLessonSaved;
   final Future<void> Function(LessonId lessonId, {required bool isCorrect})
   onQuizResult;
 
@@ -160,6 +174,8 @@ class VideoFeedScreen extends StatefulWidget {
     this.selectedLocale,
     required this.onLocaleChanged,
     required this.initialResults,
+    required this.initialGuestSaved,
+    required this.onGuestLessonSaved,
     required this.onQuizResult,
   });
 
@@ -169,6 +185,9 @@ class VideoFeedScreen extends StatefulWidget {
 
 class _VideoFeedScreenState extends State<VideoFeedScreen> {
   late final _guestResults = Map<LessonId, bool>.of(widget.initialResults);
+  late final _guestSaved = Set<LessonId>.of(widget.initialGuestSaved);
+  Set<LessonId> get _savedLessons => _account?.savedLessons ?? _guestSaved;
+  ({LessonId lesson, Future<void> done})? _pendingBookmark;
   late AccountSession? _account = widget.initialAccount;
   late bool _restoreFailed = widget.restoreFailed;
   Map<LessonId, bool> get _results => _account?.results ?? _guestResults;
@@ -203,6 +222,12 @@ class _VideoFeedScreenState extends State<VideoFeedScreen> {
     setState(() => _isOverlayOpen = true);
 
     try {
+      final pending = _pendingBookmark;
+      if (pending != null) {
+        final account = _account;
+        await pending.done;
+        if (!mounted || account != _account) return null;
+      }
       return await open();
     } finally {
       if (mounted) {
@@ -222,6 +247,7 @@ class _VideoFeedScreenState extends State<VideoFeedScreen> {
           builder: (_) => LessonOverview(
             reels: reels,
             results: _results,
+            savedLessons: _savedLessons,
             activeIndex: _activeIndex,
           ),
         );
@@ -260,6 +286,73 @@ class _VideoFeedScreenState extends State<VideoFeedScreen> {
     ),
   );
 
+  Future<void> _expireAccount(
+    AccountSession account, {
+    BuildContext? route,
+  }) async {
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _account = null);
+    if (route != null && route.mounted) Navigator.of(route).pop();
+    messenger.showSnackBar(SnackBar(content: Text(l10n.sessionExpired)));
+    try {
+      await widget.accounts.forget(account.token);
+    } on AccountFailure {
+      if (mounted) {
+        messenger.showSnackBar(
+          SnackBar(content: Text(l10n.accountStorageFailed)),
+        );
+      }
+    }
+  }
+
+  Future<void> _toggleBookmark(LessonId lesson) async {
+    if (_isOverlayOpen || _pendingBookmark != null) return;
+    final write = _writeBookmark(lesson);
+    setState(() => _pendingBookmark = (lesson: lesson, done: write));
+    try {
+      await write;
+    } finally {
+      if (mounted) setState(() => _pendingBookmark = null);
+    }
+  }
+
+  Future<void> _writeBookmark(LessonId lesson) async {
+    final account = _account;
+    final lessons = _savedLessons;
+    final save = !lessons.contains(lesson);
+    try {
+      if (account == null) {
+        await widget.onGuestLessonSaved(lesson, save);
+      } else {
+        await widget.accounts.setLessonSaved(account, lesson, save);
+      }
+    } catch (error) {
+      if (!mounted) return;
+      if (error == AccountFailure.expired && account != null) {
+        await _expireAccount(account);
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context)!.savedLessonUpdateFailed,
+            ),
+          ),
+        );
+      }
+      return;
+    }
+    if (mounted) {
+      setState(() {
+        if (save) {
+          lessons.add(lesson);
+        } else {
+          lessons.remove(lesson);
+        }
+      });
+    }
+  }
+
   Future<void> _saveAnswer(
     BuildContext routeContext,
     LessonId id,
@@ -275,14 +368,7 @@ class _VideoFeedScreenState extends State<VideoFeedScreen> {
         if (error == AccountFailure.expired &&
             mounted &&
             routeContext.mounted) {
-          setState(() => _account = null);
-          Navigator.of(routeContext).pop();
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(AppLocalizations.of(context)!.sessionExpired),
-            ),
-          );
-          await widget.accounts.forget(account.token);
+          await _expireAccount(account, route: routeContext);
         }
         rethrow;
       }
@@ -358,6 +444,11 @@ class _VideoFeedScreenState extends State<VideoFeedScreen> {
                 total: reels.length,
                 progressSummary: progressSummary,
                 quizResult: _results[reel.id],
+                isSaved: _savedLessons.contains(reel.id),
+                isSaving: _pendingBookmark?.lesson == reel.id,
+                onSavePressed: _pendingBookmark == null && !_isOverlayOpen
+                    ? () => _toggleBookmark(reel.id)
+                    : null,
                 isActive: index == _activeIndex && !_isOverlayOpen,
                 muted: _muted,
                 onMuteChanged: (muted) => setState(() => _muted = muted),
@@ -383,6 +474,9 @@ class LearningReelCard extends StatefulWidget {
   final int total;
   final String progressSummary;
   final bool? quizResult;
+  final bool isSaved;
+  final bool isSaving;
+  final VoidCallback? onSavePressed;
   final bool isActive;
   final bool? muted;
   final ValueChanged<bool>? onMuteChanged;
@@ -401,6 +495,9 @@ class LearningReelCard extends StatefulWidget {
     required this.total,
     required this.progressSummary,
     required this.quizResult,
+    required this.isSaved,
+    required this.isSaving,
+    required this.onSavePressed,
     required this.isActive,
     this.muted,
     this.onMuteChanged,
@@ -635,9 +732,34 @@ class _LearningReelCardState extends State<LearningReelCard> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Chip(
-                            label: Text(reel.category),
-                            backgroundColor: reel.color,
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Flexible(
+                                child: Chip(
+                                  label: Text(reel.category),
+                                  backgroundColor: reel.color,
+                                ),
+                              ),
+                              IconButton(
+                                tooltip: widget.isSaved
+                                    ? l10n.removeSavedLesson
+                                    : l10n.saveLesson,
+                                onPressed: widget.onSavePressed,
+                                icon: widget.isSaving
+                                    ? const SizedBox.square(
+                                        dimension: 20,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                        ),
+                                      )
+                                    : Icon(
+                                        widget.isSaved
+                                            ? Icons.bookmark_rounded
+                                            : Icons.bookmark_border_rounded,
+                                      ),
+                              ),
+                            ],
                           ),
 
                           const SizedBox(height: 12),

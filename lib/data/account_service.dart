@@ -19,18 +19,33 @@ enum AccountFailure implements Exception {
 }
 
 class AccountSession {
-  AccountSession(this.token, this.email, this.results);
+  AccountSession(
+    this.token,
+    this.email,
+    this.results, {
+    Set<LessonId>? savedLessons,
+  }) : savedLessons = savedLessons ?? {};
 
   final String token;
   final String email;
   final Map<LessonId, bool> results;
+  final Set<LessonId> savedLessons;
 
   factory AccountSession.fromJson(Map<String, dynamic> data, String token) {
     final results = data['results'] as Map<String, dynamic>;
-    return AccountSession(token, data['email'] as String, {
-      for (final lesson in LessonId.values)
-        if (results[lesson.storageId] case final bool value) lesson: value,
-    });
+    final saved = data['savedLessons'] as List<dynamic>? ?? const [];
+    return AccountSession(
+      token,
+      data['email'] as String,
+      {
+        for (final lesson in LessonId.values)
+          if (results[lesson.storageId] case final bool value) lesson: value,
+      },
+      savedLessons: {
+        for (final lesson in LessonId.values)
+          if (saved.contains(lesson.storageId)) lesson,
+      },
+    );
   }
 }
 
@@ -110,6 +125,19 @@ class AccountService {
       'results/${lesson.storageId}',
       token: session.token,
       body: {'correct': correct},
+    );
+  }
+
+  Future<void> setLessonSaved(
+    AccountSession session,
+    LessonId lesson,
+    bool saved,
+  ) async {
+    await _request(
+      'PUT',
+      'saved-lessons/${lesson.storageId}',
+      token: session.token,
+      body: {'saved': saved},
     );
   }
 
