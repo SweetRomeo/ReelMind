@@ -218,6 +218,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get savedLessons => 'Saved lessons';
 
   @override
+  String get unansweredLessons => 'Unanswered quizzes';
+
+  @override
+  String get allLessonsAnswered => 'You’ve answered every lesson’s quiz.';
+
+  @override
+  String get allSavedLessonsAnswered =>
+      'You’ve answered the quiz for every saved lesson.';
+
+  @override
   String get noSavedLessons =>
       'No saved lessons yet. Tap the bookmark on a lesson to find it here.';
 

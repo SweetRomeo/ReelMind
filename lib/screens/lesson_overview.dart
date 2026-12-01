@@ -43,10 +43,17 @@ class LessonOverview extends StatefulWidget {
 
 class _LessonOverviewState extends State<LessonOverview> {
   bool _savedOnly = false;
+  bool _unansweredOnly = false;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final visibleLessons = [
+      for (final (index, reel) in widget.reels.indexed)
+        if ((!_savedOnly || widget.savedLessons.contains(reel.id)) &&
+            (!_unansweredOnly || !widget.results.containsKey(reel.id)))
+          (index, reel),
+    ];
     final missed = [
       for (final reel in widget.reels)
         if (widget.results[reel.id] == false) reel.id,
@@ -57,10 +64,8 @@ class _LessonOverviewState extends State<LessonOverview> {
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 8,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Semantics(
                   header: true,
@@ -69,16 +74,27 @@ class _LessonOverviewState extends State<LessonOverview> {
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                 ),
-                FilterChip(
-                  label: Text(l10n.savedLessons),
-                  selected: _savedOnly,
-                  onSelected: (selected) =>
-                      setState(() => _savedOnly = selected),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    FilterChip(
+                      label: Text(l10n.savedLessons),
+                      selected: _savedOnly,
+                      onSelected: (selected) =>
+                          setState(() => _savedOnly = selected),
+                    ),
+                    FilterChip(
+                      label: Text(l10n.unansweredLessons),
+                      selected: _unansweredOnly,
+                      onSelected: (selected) =>
+                          setState(() => _unansweredOnly = selected),
+                    ),
+                  ],
                 ),
               ],
             ),
           ),
-          if (!_savedOnly && missed.isNotEmpty)
+          if (!_savedOnly && !_unansweredOnly && missed.isNotEmpty)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
               child: OutlinedButton.icon(
@@ -87,20 +103,23 @@ class _LessonOverviewState extends State<LessonOverview> {
                 label: Text(l10n.reviewMistakes(missed.length)),
               ),
             ),
-          if (_savedOnly && widget.savedLessons.isEmpty)
+          if (visibleLessons.isEmpty)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-              child: Text(l10n.noSavedLessons),
+              child: Text(switch (_savedOnly) {
+                true when widget.savedLessons.isEmpty => l10n.noSavedLessons,
+                true => l10n.allSavedLessonsAnswered,
+                false => l10n.allLessonsAnswered,
+              }),
             ),
-          for (final (index, reel) in widget.reels.indexed)
-            if (!_savedOnly || widget.savedLessons.contains(reel.id))
-              ListTile(
-                leading: Icon(reel.icon),
-                title: Text(reel.title),
-                subtitle: Text(quizStatusLabel(l10n, widget.results[reel.id])),
-                selected: index == widget.activeIndex,
-                onTap: () => Navigator.pop(context, OpenLesson(index)),
-              ),
+          for (final (index, reel) in visibleLessons)
+            ListTile(
+              leading: Icon(reel.icon),
+              title: Text(reel.title),
+              subtitle: Text(quizStatusLabel(l10n, widget.results[reel.id])),
+              selected: index == widget.activeIndex,
+              onTap: () => Navigator.pop(context, OpenLesson(index)),
+            ),
         ],
       ),
     );
