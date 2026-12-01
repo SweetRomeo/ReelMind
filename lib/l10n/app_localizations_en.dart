@@ -219,6 +219,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lessonOverview => 'Lessons';
 
   @override
+  String get lessonProgress => 'Lesson progress';
+
+  @override
+  String get viewProgress => 'View progress';
+
+  @override
+  String continueWithLesson(String title) {
+    return 'Continue with “$title”';
+  }
+
+  @override
   String get saveLesson => 'Save lesson';
 
   @override

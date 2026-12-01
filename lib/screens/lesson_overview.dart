@@ -23,6 +23,84 @@ final class ReviewMistakes extends LessonOverviewChoice {
   final List<LessonId> lessons;
 }
 
+String lessonProgressLabel(
+  AppLocalizations l10n,
+  List<LearningReel> reels,
+  Map<LessonId, bool> results,
+) {
+  final answers = reels.map((reel) => results[reel.id]).whereType<bool>();
+  return l10n.progressSummary(
+    answers.length,
+    answers.where((correct) => correct).length,
+    reels.length,
+  );
+}
+
+List<LessonId> _missedLessons(
+  List<LearningReel> reels,
+  Map<LessonId, bool> results,
+) => [
+  for (final reel in reels)
+    if (results[reel.id] == false) reel.id,
+];
+
+class LessonProgressSummary extends StatelessWidget {
+  const LessonProgressSummary({
+    super.key,
+    required this.reels,
+    required this.results,
+  });
+
+  final List<LearningReel> reels;
+  final Map<LessonId, bool> results;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final unanswered = reels.indexWhere(
+      (reel) => !results.containsKey(reel.id),
+    );
+    final missed = _missedLessons(reels, results);
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Semantics(
+              header: true,
+              child: Text(
+                l10n.lessonProgress,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(lessonProgressLabel(l10n, reels, results)),
+            const SizedBox(height: 20),
+            if (unanswered >= 0)
+              FilledButton.icon(
+                onPressed: () => Navigator.pop(context, OpenLesson(unanswered)),
+                icon: const Icon(Icons.play_arrow),
+                label: Text(l10n.continueWithLesson(reels[unanswered].title)),
+              ),
+            if (missed.isNotEmpty)
+              OutlinedButton.icon(
+                onPressed: () => Navigator.pop(context, ReviewMistakes(missed)),
+                icon: const Icon(Icons.replay),
+                label: Text(l10n.reviewMistakes(missed.length)),
+              ),
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(l10n.backToFeed),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class LessonOverview extends StatefulWidget {
   const LessonOverview({
     super.key,
@@ -54,10 +132,7 @@ class _LessonOverviewState extends State<LessonOverview> {
             (!_unansweredOnly || !widget.results.containsKey(reel.id)))
           (index, reel),
     ];
-    final missed = [
-      for (final reel in widget.reels)
-        if (widget.results[reel.id] == false) reel.id,
-    ];
+    final missed = _missedLessons(widget.reels, widget.results);
     return SafeArea(
       child: ListView(
         shrinkWrap: true,

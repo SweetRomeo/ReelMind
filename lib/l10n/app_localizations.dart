@@ -476,6 +476,24 @@ abstract class AppLocalizations {
   /// **'Lessons'**
   String get lessonOverview;
 
+  /// No description provided for @lessonProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson progress'**
+  String get lessonProgress;
+
+  /// No description provided for @viewProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'View progress'**
+  String get viewProgress;
+
+  /// No description provided for @continueWithLesson.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with “{title}”'**
+  String continueWithLesson(String title);
+
   /// No description provided for @saveLesson.
   ///
   /// In en, this message translates to:
