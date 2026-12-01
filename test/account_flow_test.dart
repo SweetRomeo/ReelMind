@@ -11,6 +11,7 @@ class _Accounts extends AccountService {
   _Accounts() : super(Uri.parse('http://localhost'));
   AccountSession? current;
   bool expired = false;
+  bool failNextSave = false;
 
   @override
   Future<AccountSession?> restore() async => current;
@@ -36,6 +37,10 @@ class _Accounts extends AccountService {
     bool correct,
   ) async {
     if (expired) throw AccountFailure.expired;
+    if (failNextSave) {
+      failNextSave = false;
+      throw AccountFailure.unavailable;
+    }
     expect(session, same(current));
   }
 }
@@ -107,6 +112,44 @@ void main() {
       expect(find.byTooltip('Sign in'), findsOneWidget);
       expect(find.textContaining('Your session has expired.'), findsOneWidget);
       expect(await QuizProgressStore().load(), isEmpty);
+    },
+  );
+
+  testWidgets(
+    'Account review can retry a failed save and resume after an early exit',
+    (tester) async {
+      final store = QuizProgressStore();
+      await store.save(LessonId.musicalTempo, isCorrect: false);
+      accounts.current = AccountSession('test', 'one@example.test', {
+        LessonId.skyColor: false,
+        LessonId.compoundInterest: false,
+      });
+      await tester.pumpWidget(ReelMindApp(accountService: accounts));
+      await tester.pumpAndSettle();
+
+      Future<void> openReview(int count) async {
+        await tester.tap(find.byTooltip('Lessons'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Retry missed questions ($count)'));
+        await tester.pumpAndSettle();
+      }
+
+      await openReview(2);
+      accounts.failNextSave = true;
+      await tester.tap(find.text('Blue'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining("Couldn't save your answer"), findsOneWidget);
+      expect(find.text('Next question'), findsNothing);
+      expect(accounts.current!.results[LessonId.skyColor], false);
+      await tester.tap(find.text('Blue'));
+      await tester.pumpAndSettle();
+      expect(accounts.current!.results[LessonId.skyColor], true);
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      await openReview(1);
+      expect(find.text('What does compound interest include?'), findsOneWidget);
+      expect(find.text('Review · 1/1'), findsOneWidget);
+      expect(await store.load(), {LessonId.musicalTempo: false});
     },
   );
 }

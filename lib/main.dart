@@ -11,6 +11,7 @@ import 'models/learning_reel.dart';
 import 'screens/account_screen.dart';
 import 'screens/lesson_overview.dart';
 import 'screens/lesson_transcript.dart';
+import 'screens/mistake_review_screen.dart';
 import 'screens/quiz_screen.dart';
 import 'theme/app_theme.dart';
 import 'widgets/reel_video_player.dart';
@@ -197,12 +198,12 @@ class _VideoFeedScreenState extends State<VideoFeedScreen> {
     super.dispose();
   }
 
-  Future<T?> _showFeedSheet<T>(WidgetBuilder builder) async {
+  Future<T?> _whileFeedPaused<T>(Future<T?> Function() open) async {
     if (_isOverlayOpen) return null;
     setState(() => _isOverlayOpen = true);
 
     try {
-      return await showModalBottomSheet<T>(context: context, builder: builder);
+      return await open();
     } finally {
       if (mounted) {
         setState(() => _isOverlayOpen = false);
@@ -210,106 +211,117 @@ class _VideoFeedScreenState extends State<VideoFeedScreen> {
     }
   }
 
-  Future<void> _openLessonOverview(List<LearningReel> reels) async {
-    final index = await _showFeedSheet<int>(
-      (context) => LessonOverview(
-        reels: reels,
-        results: _results,
-        activeIndex: _activeIndex,
+  Future<T?> _showFeedSheet<T>(WidgetBuilder builder) => _whileFeedPaused(
+    () => showModalBottomSheet<T>(context: context, builder: builder),
+  );
+
+  Future<void> _openLessonOverview(List<LearningReel> reels) =>
+      _whileFeedPaused<void>(() async {
+        final choice = await showModalBottomSheet<LessonOverviewChoice>(
+          context: context,
+          builder: (_) => LessonOverview(
+            reels: reels,
+            results: _results,
+            activeIndex: _activeIndex,
+          ),
+        );
+        if (!mounted) return;
+        switch (choice) {
+          case OpenLesson(:final index):
+            if (index != _activeIndex) _pageController.jumpToPage(index);
+          case ReviewMistakes(:final lessons):
+            await Navigator.of(context).push<void>(
+              MaterialPageRoute(
+                builder: (routeContext) => MistakeReviewScreen(
+                  lessons: lessons,
+                  onAnswer: (id, correct) =>
+                      _saveAnswer(routeContext, id, correct),
+                ),
+              ),
+            );
+          case null:
+            break;
+        }
+      });
+
+  Future<void> _openAccount() => _whileFeedPaused<void>(
+    () => Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => AccountScreen(
+          service: widget.accounts,
+          session: _account,
+          restoreFailed: _restoreFailed,
+          onChanged: (session) => setState(() {
+            _account = session;
+            _restoreFailed = false;
+          }),
+        ),
       ),
-    );
-    if (mounted && index != null && index != _activeIndex) {
-      _pageController.jumpToPage(index);
-    }
-  }
+    ),
+  );
 
-  Future<void> _openAccount() async {
-    if (_isOverlayOpen) return;
-    setState(() => _isOverlayOpen = true);
-    try {
-      await Navigator.of(context).push<void>(
-        MaterialPageRoute(
-          builder: (_) => AccountScreen(
-            service: widget.accounts,
-            session: _account,
-            restoreFailed: _restoreFailed,
-            onChanged: (session) => setState(() {
-              _account = session;
-              _restoreFailed = false;
-            }),
-          ),
-        ),
-      );
-    } finally {
-      if (mounted) setState(() => _isOverlayOpen = false);
-    }
-  }
-
-  Future<QuizAction?> _openQuiz(List<LearningReel> reels, int index) async {
-    if (_isOverlayOpen) return null;
-
-    final reel = reels[index];
-    final lessonId = reel.id;
+  Future<void> _saveAnswer(
+    BuildContext routeContext,
+    LessonId id,
+    bool correct,
+  ) async {
     final account = _account;
-    final l10n = AppLocalizations.of(context)!;
-    final question = quizForReel(lessonId, l10n);
-
-    setState(() {
-      _isOverlayOpen = true;
-    });
-
-    // Allow the video widget to receive isActive = false
-    // before opening the quiz screen.
-    await WidgetsBinding.instance.endOfFrame;
-
-    if (!mounted) return null;
-
-    try {
-      final action = await Navigator.of(context).push<QuizAction>(
-        MaterialPageRoute(
-          builder: (context) => QuizScreen(
-            question: question,
-            hasNextLesson: index + 1 < reels.length,
-            hasVideo: reel.videoSource != null,
-            onAnswer: (isCorrect) async {
-              if (account == null) {
-                await widget.onQuizResult(lessonId, isCorrect: isCorrect);
-              } else {
-                try {
-                  await widget.accounts.save(account, lessonId, isCorrect);
-                } on AccountFailure catch (error) {
-                  if (error == AccountFailure.expired &&
-                      mounted &&
-                      context.mounted) {
-                    setState(() => _account = null);
-                    Navigator.of(context).pop();
-                    ScaffoldMessenger.of(this.context).showSnackBar(
-                      SnackBar(content: Text(l10n.sessionExpired)),
-                    );
-                    await widget.accounts.forget(account.token);
-                  }
-                  rethrow;
-                }
-              }
-              if (mounted) {
-                setState(() => _results[lessonId] = isCorrect);
-              }
-            },
-          ),
-        ),
-      );
-      if (mounted && action == QuizAction.nextLesson) {
-        _pageController.jumpToPage(index + 1);
-      }
-      return action;
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isOverlayOpen = false;
-        });
+    if (account == null) {
+      await widget.onQuizResult(id, isCorrect: correct);
+    } else {
+      try {
+        await widget.accounts.save(account, id, correct);
+      } on AccountFailure catch (error) {
+        if (error == AccountFailure.expired &&
+            mounted &&
+            routeContext.mounted) {
+          setState(() => _account = null);
+          Navigator.of(routeContext).pop();
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(AppLocalizations.of(context)!.sessionExpired),
+            ),
+          );
+          await widget.accounts.forget(account.token);
+        }
+        rethrow;
       }
     }
+    if (mounted) {
+      setState(() => (account?.results ?? _guestResults)[id] = correct);
+    }
   }
+
+  Future<QuizAction?> _openQuiz(List<LearningReel> reels, int index) =>
+      _whileFeedPaused<QuizAction>(() async {
+        final reel = reels[index];
+        final lessonId = reel.id;
+        final l10n = AppLocalizations.of(context)!;
+        final question = quizForReel(lessonId, l10n);
+
+        // Allow the video widget to receive isActive = false
+        // before opening the quiz screen.
+        await WidgetsBinding.instance.endOfFrame;
+
+        if (!mounted) return null;
+
+        final action = await Navigator.of(context).push<QuizAction>(
+          MaterialPageRoute(
+            builder: (context) => QuizScreen(
+              question: question,
+              onNext: index + 1 < reels.length
+                  ? () => Navigator.pop(context, QuizAction.nextLesson)
+                  : null,
+              hasVideo: reel.videoSource != null,
+              onAnswer: (correct) => _saveAnswer(context, lessonId, correct),
+            ),
+          ),
+        );
+        if (mounted && action == QuizAction.nextLesson) {
+          _pageController.jumpToPage(index + 1);
+        }
+        return action;
+      });
 
   @override
   Widget build(BuildContext context) {

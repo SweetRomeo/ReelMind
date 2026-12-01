@@ -209,6 +209,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lessonOverview => 'Lessons';
 
   @override
+  String reviewMistakes(int count) {
+    return 'Retry missed questions ($count)';
+  }
+
+  @override
+  String reviewQuestion(int number, int total) {
+    return 'Review · $number/$total';
+  }
+
+  @override
+  String get nextQuestion => 'Next question';
+
+  @override
+  String get seeResults => 'See results';
+
+  @override
+  String get reviewComplete => 'Review complete';
+
+  @override
+  String reviewScore(int correct, int total) {
+    return '$correct of $total correct';
+  }
+
+  @override
   String progressSummary(int answered, int correct, int total) {
     return 'Answered $answered/$total · Correct $correct/$total';
   }
