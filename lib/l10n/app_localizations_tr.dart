@@ -218,6 +218,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get savedLessons => 'Kaydedilenler';
 
   @override
+  String get unansweredLessons => 'Yanıtlanmamış testler';
+
+  @override
+  String get allLessonsAnswered => 'Tüm derslerin testlerini yanıtladın.';
+
+  @override
+  String get allSavedLessonsAnswered =>
+      'Kaydettiğin tüm derslerin testlerini yanıtladın.';
+
+  @override
   String get noSavedLessons =>
       'Henüz ders kaydetmedin. Burada görmek istediğin dersin yer imi simgesine dokun.';
 

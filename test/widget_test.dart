@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reelmind/data/quiz_progress_store.dart';
+import 'package:reelmind/data/saved_lesson_store.dart';
 import 'package:reelmind/main.dart';
 import 'package:reelmind/models/learning_reel.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -332,6 +333,63 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining('Henüz ders kaydetmedin'), findsOneWidget);
       expect(await QuizProgressStore().load(), isEmpty);
+    },
+  );
+
+  testWidgets(
+    'Unanswered and saved filters intersect and reflect a new answer',
+    (tester) async {
+      final progress = QuizProgressStore();
+      final bookmarks = SavedLessonStore();
+      for (final id in LessonId.values) {
+        if (id != LessonId.apiIntro && id != LessonId.musicalTempo) {
+          await progress.save(id, isCorrect: id != LessonId.skyColor);
+        }
+      }
+      await bookmarks.setSaved(LessonId.skyColor, true);
+      await bookmarks.setSaved(LessonId.apiIntro, true);
+      await restartApp(tester);
+
+      Future<void> tap(Finder target) async {
+        await tester.ensureVisible(target);
+        await tester.tap(target);
+        await tester.pumpAndSettle();
+      }
+
+      await tap(find.byTooltip('Lessons'));
+      await tap(find.text('Unanswered quizzes'));
+      expect(find.byType(ListTile), findsNWidgets(2));
+      expect(find.widgetWithText(ListTile, 'What is tempo?'), findsOneWidget);
+      expect(find.text('Retry missed questions (1)'), findsNothing);
+      await tap(find.text('Saved lessons'));
+      expect(find.byType(ListTile), findsOneWidget);
+      await tap(find.widgetWithText(ListTile, 'What is an API?'));
+      expect(find.text('2/$total'), findsOneWidget);
+
+      await selectLanguage(tester, 'Türkçe');
+      await tap(find.text('Bilgini Test Et'));
+      await tap(find.text('Cihazın bataryasını şarj etmek'));
+      await tap(find.text('Akışa dön'));
+      await tap(find.byTooltip('Dersler'));
+      await tap(find.text('Kaydedilenler'));
+      await tap(find.text('Yanıtlanmamış testler'));
+      expect(
+        find.text('Kaydettiğin tüm derslerin testlerini yanıtladın.'),
+        findsOneWidget,
+      );
+      await tap(find.text('Kaydedilenler'));
+      expect(find.byType(ListTile), findsOneWidget);
+      await tap(find.byType(ListTile));
+      expect(find.text('$total/$total'), findsOneWidget);
+
+      await tap(find.text('Bilgini Test Et'));
+      await tap(find.text('İki vuruş'));
+      await tap(find.text('Akışa dön'));
+      await tap(find.byTooltip('Dersler'));
+      await tap(find.text('Yanıtlanmamış testler'));
+      expect(find.text('Tüm derslerin testlerini yanıtladın.'), findsOneWidget);
+      await tap(find.text('Yanıtlanmamış testler'));
+      expect(find.text('Yanlışları tekrar çöz (2)'), findsOneWidget);
     },
   );
 

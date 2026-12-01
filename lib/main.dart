@@ -244,6 +244,7 @@ class _VideoFeedScreenState extends State<VideoFeedScreen> {
       _whileFeedPaused<void>(() async {
         final choice = await showModalBottomSheet<LessonOverviewChoice>(
           context: context,
+          scrollControlDisabledMaxHeightRatio: 0.85,
           builder: (_) => LessonOverview(
             reels: reels,
             results: _results,

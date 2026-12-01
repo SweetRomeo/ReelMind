@@ -476,6 +476,24 @@ abstract class AppLocalizations {
   /// **'Saved lessons'**
   String get savedLessons;
 
+  /// No description provided for @unansweredLessons.
+  ///
+  /// In en, this message translates to:
+  /// **'Unanswered quizzes'**
+  String get unansweredLessons;
+
+  /// No description provided for @allLessonsAnswered.
+  ///
+  /// In en, this message translates to:
+  /// **'You’ve answered every lesson’s quiz.'**
+  String get allLessonsAnswered;
+
+  /// No description provided for @allSavedLessonsAnswered.
+  ///
+  /// In en, this message translates to:
+  /// **'You’ve answered the quiz for every saved lesson.'**
+  String get allSavedLessonsAnswered;
+
   /// No description provided for @noSavedLessons.
   ///
   /// In en, this message translates to:
