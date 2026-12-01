@@ -10,6 +10,89 @@ class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
+  String get account => 'Hesap';
+
+  @override
+  String get signIn => 'Giriş yap';
+
+  @override
+  String get register => 'Hesap oluştur';
+
+  @override
+  String get signOut => 'Çıkış yap';
+
+  @override
+  String get email => 'E-posta adresi';
+
+  @override
+  String get password => 'Şifre';
+
+  @override
+  String get showPassword => 'Şifreyi göster';
+
+  @override
+  String get hidePassword => 'Şifreyi gizle';
+
+  @override
+  String get useExistingAccount => 'Hesabın var mı? Giriş yap';
+
+  @override
+  String get openRegistration => 'Hesabın yok mu? Hesap oluştur';
+
+  @override
+  String get guestProgressHint =>
+      'Misafir yanıtların bu cihazda kalır. Yeni yanıtlarını hesabına kaydetmek için giriş yap.';
+
+  @override
+  String get accountProgressHint =>
+      'Test yanıtların hesabına kaydedilir. Başka bir cihazdan giriş yaptığında ilerlemeni görebilirsin.';
+
+  @override
+  String get invalidEmail => 'Geçerli bir e-posta adresi yaz.';
+
+  @override
+  String get enterPassword => 'Şifreni yaz.';
+
+  @override
+  String get registrationPassword =>
+      'Şifren 8 ile 128 karakter arasında olmalı.';
+
+  @override
+  String get incorrectCredentials =>
+      'E-posta adresini ve şifreni kontrol edip tekrar dene.';
+
+  @override
+  String get registrationFailed =>
+      'Hesap oluşturmak için e-posta adresini ve şifreni kontrol et.';
+
+  @override
+  String get emailInUse =>
+      'Bu e-posta adresi zaten kayıtlı. Devam etmek için giriş yap.';
+
+  @override
+  String get sessionExpired =>
+      'Oturumunun süresi doldu. Yanıtlarını hesabına kaydetmek için yeniden giriş yap.';
+
+  @override
+  String get tooManyAttempts =>
+      'Çok fazla deneme yaptın. Bir dakika sonra tekrar dene.';
+
+  @override
+  String get accountUnavailable => 'Hesap servisine ulaşılamadı. Tekrar dene.';
+
+  @override
+  String get accountStorageFailed =>
+      'Bu cihazdaki oturum kaydı güncellenemedi. Tekrar dene.';
+
+  @override
+  String get accountNotConfigured =>
+      'Bu sürümde hesap servisi henüz ayarlanmamış.';
+
+  @override
+  String get restoreAccountFailed =>
+      'Kayıtlı oturumun açılamadı. Şu anda misafir olarak devam ediyorsun.';
+
+  @override
   String get language => 'Dil';
 
   @override

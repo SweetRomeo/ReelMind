@@ -1,12 +1,14 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
+import 'data/account_service.dart';
 import 'data/language_preference_store.dart';
 import 'data/quiz_data.dart';
 import 'data/quiz_progress_store.dart';
 import 'data/reel_data.dart';
 import 'l10n/app_localizations.dart';
 import 'models/learning_reel.dart';
+import 'screens/account_screen.dart';
 import 'screens/lesson_overview.dart';
 import 'screens/lesson_transcript.dart';
 import 'screens/quiz_screen.dart';
@@ -17,8 +19,15 @@ void main() {
   runApp(const ReelMindApp());
 }
 
+typedef _SavedData = ({
+  Map<LessonId, bool> guest,
+  AccountSession? account,
+  bool restoreFailed,
+});
+
 class ReelMindApp extends StatefulWidget {
-  const ReelMindApp({super.key});
+  const ReelMindApp({super.key, this.accountService});
+  final AccountService? accountService;
 
   @override
   State<ReelMindApp> createState() => _ReelMindAppState();
@@ -27,11 +36,12 @@ class ReelMindApp extends StatefulWidget {
 class _ReelMindAppState extends State<ReelMindApp> {
   final _progressStore = QuizProgressStore();
   final _languageStore = LanguagePreferenceStore();
-  late Future<Map<LessonId, bool>> _initialResults = _loadSavedData();
+  late final _accounts = widget.accountService ?? AccountService.configured();
+  late Future<_SavedData> _initialResults = _loadSavedData();
   Locale? _selectedLocale;
   bool _isSavingLanguage = false;
 
-  Future<Map<LessonId, bool>> _loadSavedData() async {
+  Future<_SavedData> _loadSavedData() async {
     final (locale, results) = await (
       _languageStore.load(),
       _progressStore.load(),
@@ -39,7 +49,15 @@ class _ReelMindAppState extends State<ReelMindApp> {
     if (mounted && locale != _selectedLocale) {
       setState(() => _selectedLocale = locale);
     }
-    return results;
+    try {
+      return (
+        guest: results,
+        account: await _accounts.restore(),
+        restoreFailed: false,
+      );
+    } catch (_) {
+      return (guest: results, account: null, restoreFailed: true);
+    }
   }
 
   Future<void> _changeLocale(BuildContext context, Locale? locale) async {
@@ -77,7 +95,7 @@ class _ReelMindAppState extends State<ReelMindApp> {
           PointerDeviceKind.trackpad,
         },
       ),
-      home: FutureBuilder<Map<LessonId, bool>>(
+      home: FutureBuilder<_SavedData>(
         future: _initialResults,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
@@ -111,7 +129,10 @@ class _ReelMindAppState extends State<ReelMindApp> {
             onLocaleChanged: _isSavingLanguage
                 ? null
                 : (locale) => _changeLocale(context, locale),
-            initialResults: snapshot.requireData,
+            initialResults: snapshot.requireData.guest,
+            accounts: _accounts,
+            initialAccount: snapshot.requireData.account,
+            restoreFailed: snapshot.requireData.restoreFailed,
             onQuizResult: _progressStore.save,
           );
         },
@@ -121,6 +142,9 @@ class _ReelMindAppState extends State<ReelMindApp> {
 }
 
 class VideoFeedScreen extends StatefulWidget {
+  final AccountService accounts;
+  final AccountSession? initialAccount;
+  final bool restoreFailed;
   final Locale? selectedLocale;
   final ValueChanged<Locale?>? onLocaleChanged;
   final Map<LessonId, bool> initialResults;
@@ -129,6 +153,9 @@ class VideoFeedScreen extends StatefulWidget {
 
   const VideoFeedScreen({
     super.key,
+    required this.accounts,
+    this.initialAccount,
+    this.restoreFailed = false,
     this.selectedLocale,
     required this.onLocaleChanged,
     required this.initialResults,
@@ -140,11 +167,29 @@ class VideoFeedScreen extends StatefulWidget {
 }
 
 class _VideoFeedScreenState extends State<VideoFeedScreen> {
-  late final _results = Map<LessonId, bool>.of(widget.initialResults);
+  late final _guestResults = Map<LessonId, bool>.of(widget.initialResults);
+  late AccountSession? _account = widget.initialAccount;
+  late bool _restoreFailed = widget.restoreFailed;
+  Map<LessonId, bool> get _results => _account?.results ?? _guestResults;
   final _pageController = PageController();
   int _activeIndex = 0;
   bool _isOverlayOpen = false;
   bool _muted = true;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.restoreFailed) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context)!.restoreAccountFailed),
+          ),
+        );
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -178,11 +223,34 @@ class _VideoFeedScreenState extends State<VideoFeedScreen> {
     }
   }
 
+  Future<void> _openAccount() async {
+    if (_isOverlayOpen) return;
+    setState(() => _isOverlayOpen = true);
+    try {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute(
+          builder: (_) => AccountScreen(
+            service: widget.accounts,
+            session: _account,
+            restoreFailed: _restoreFailed,
+            onChanged: (session) => setState(() {
+              _account = session;
+              _restoreFailed = false;
+            }),
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isOverlayOpen = false);
+    }
+  }
+
   Future<QuizAction?> _openQuiz(List<LearningReel> reels, int index) async {
     if (_isOverlayOpen) return null;
 
     final reel = reels[index];
     final lessonId = reel.id;
+    final account = _account;
     final l10n = AppLocalizations.of(context)!;
     final question = quizForReel(lessonId, l10n);
 
@@ -204,7 +272,25 @@ class _VideoFeedScreenState extends State<VideoFeedScreen> {
             hasNextLesson: index + 1 < reels.length,
             hasVideo: reel.videoSource != null,
             onAnswer: (isCorrect) async {
-              await widget.onQuizResult(lessonId, isCorrect: isCorrect);
+              if (account == null) {
+                await widget.onQuizResult(lessonId, isCorrect: isCorrect);
+              } else {
+                try {
+                  await widget.accounts.save(account, lessonId, isCorrect);
+                } on AccountFailure catch (error) {
+                  if (error == AccountFailure.expired &&
+                      mounted &&
+                      context.mounted) {
+                    setState(() => _account = null);
+                    Navigator.of(context).pop();
+                    ScaffoldMessenger.of(this.context).showSnackBar(
+                      SnackBar(content: Text(l10n.sessionExpired)),
+                    );
+                    await widget.accounts.forget(account.token);
+                  }
+                  rethrow;
+                }
+              }
               if (mounted) {
                 setState(() => _results[lessonId] = isCorrect);
               }
@@ -264,6 +350,8 @@ class _VideoFeedScreenState extends State<VideoFeedScreen> {
                 muted: _muted,
                 onMuteChanged: (muted) => setState(() => _muted = muted),
                 onOverviewPressed: () => _openLessonOverview(reels),
+                onAccountPressed: _openAccount,
+                signedIn: _account != null,
                 showTranscript: _showFeedSheet<Duration>,
                 onQuizPressed: () => _openQuiz(reels, index),
                 selectedLocale: widget.selectedLocale,
@@ -289,6 +377,8 @@ class LearningReelCard extends StatefulWidget {
   final Locale? selectedLocale;
   final ValueChanged<Locale?>? onLocaleChanged;
   final VoidCallback onOverviewPressed;
+  final VoidCallback? onAccountPressed;
+  final bool signedIn;
   final Future<Duration?> Function(WidgetBuilder)? showTranscript;
   final Future<QuizAction?> Function() onQuizPressed;
 
@@ -305,6 +395,8 @@ class LearningReelCard extends StatefulWidget {
     this.selectedLocale,
     required this.onLocaleChanged,
     required this.onOverviewPressed,
+    this.onAccountPressed,
+    this.signedIn = false,
     this.showTranscript,
     required this.onQuizPressed,
   });
@@ -456,6 +548,16 @@ class _LearningReelCardState extends State<LearningReelCard> {
                       onPressed: widget.onOverviewPressed,
                       icon: const Icon(Icons.list_alt_outlined),
                     ),
+                    if (widget.onAccountPressed != null)
+                      IconButton(
+                        tooltip: widget.signedIn ? l10n.account : l10n.signIn,
+                        onPressed: widget.onAccountPressed,
+                        icon: Icon(
+                          widget.signedIn
+                              ? Icons.account_circle
+                              : Icons.person_outline,
+                        ),
+                      ),
                     PopupMenuButton<String>(
                       key: const Key('language-menu'),
                       tooltip: l10n.language,

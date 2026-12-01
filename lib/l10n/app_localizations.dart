@@ -98,6 +98,150 @@ abstract class AppLocalizations {
     Locale('tr'),
   ];
 
+  /// No description provided for @account.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get account;
+
+  /// No description provided for @signIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signIn;
+
+  /// No description provided for @register.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get register;
+
+  /// No description provided for @signOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signOut;
+
+  /// No description provided for @email.
+  ///
+  /// In en, this message translates to:
+  /// **'Email address'**
+  String get email;
+
+  /// No description provided for @password.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get password;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get hidePassword;
+
+  /// No description provided for @useExistingAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account? Sign in'**
+  String get useExistingAccount;
+
+  /// No description provided for @openRegistration.
+  ///
+  /// In en, this message translates to:
+  /// **'New here? Create an account'**
+  String get openRegistration;
+
+  /// No description provided for @guestProgressHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Guest answers stay on this device. Sign in to save new answers to your account.'**
+  String get guestProgressHint;
+
+  /// No description provided for @accountProgressHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your quiz answers are saved to this account and are available when you sign in on another device.'**
+  String get accountProgressHint;
+
+  /// No description provided for @invalidEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get invalidEmail;
+
+  /// No description provided for @enterPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password.'**
+  String get enterPassword;
+
+  /// No description provided for @registrationPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 8 to 128 characters for your password.'**
+  String get registrationPassword;
+
+  /// No description provided for @incorrectCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your email and password, then try again.'**
+  String get incorrectCredentials;
+
+  /// No description provided for @registrationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your email address and password to create your account.'**
+  String get registrationFailed;
+
+  /// No description provided for @emailInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'This email is already registered. Sign in to continue.'**
+  String get emailInUse;
+
+  /// No description provided for @sessionExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has expired. Sign in again to save answers to your account.'**
+  String get sessionExpired;
+
+  /// No description provided for @tooManyAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Try again in a minute.'**
+  String get tooManyAttempts;
+
+  /// No description provided for @accountUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach the account service. Try again.'**
+  String get accountUnavailable;
+
+  /// No description provided for @accountStorageFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t update the saved session on this device. Try again.'**
+  String get accountStorageFailed;
+
+  /// No description provided for @accountNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'The account service hasn\'t been configured for this build.'**
+  String get accountNotConfigured;
+
+  /// No description provided for @restoreAccountFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved session couldn\'t be restored. You\'re using guest mode for now.'**
+  String get restoreAccountFailed;
+
   /// No description provided for @language.
   ///
   /// In en, this message translates to:

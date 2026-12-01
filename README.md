@@ -2,6 +2,31 @@
 
 A new Flutter project.
 
+## Accounts
+
+The person icon in the feed opens email registration and sign-in. Guest quiz answers stay on the device. Signed-in answers belong to the account and load when the learner signs in on another device or reopens the app. Signing out returns to the device's guest progress and revokes that device's session.
+
+### Run the account service locally
+
+From the project root on Windows, use Python 3.10 or later to start the Django API and its SQLite database.
+
+```powershell
+python -m venv backend/.venv
+backend/.venv/Scripts/python -m pip install -r backend/requirements.txt
+backend/.venv/Scripts/python backend/manage.py migrate
+backend/.venv/Scripts/python backend/manage.py runserver 127.0.0.1:8000
+```
+
+On macOS and Linux, the virtual environment's interpreter is `backend/.venv/bin/python`. Run `flutter run -d chrome` in a second terminal. Debug builds use the local API on port 8000. For Android development, `adb reverse tcp:8000 tcp:8000` connects the device's loopback port to the development machine. Linux desktop builds also need the secure storage plugin's libsecret development library and a running keyring.
+
+### Connect a release build
+
+A web release uses its own origin for `/api/accounts/`. Route that path to the Django WSGI application `accounts.wsgi:application` with `backend` on the Python path. For native releases or an API on another origin, provide its public HTTPS origin at build time, for example `--dart-define=REELMIND_API_URL=https://accounts.example.com`.
+
+Set `REELMIND_ENV=production`, a persistent random `DJANGO_SECRET_KEY`, and `DJANGO_ALLOWED_HOSTS` for the server. For a web app on a separate origin, set `REELMIND_WEB_ORIGINS` to its HTTPS origin. The host and origin settings accept comma-separated values. Set `REELMIND_DB_PATH` to a persistent SQLite file, run the migrations and serve the API over HTTPS. Sessions expire after seven days.
+
+Run the API tests with `python backend/manage.py test accounts` in the backend environment and the Flutter tests with `flutter test`.
+
 ## Getting Started
 
 This project is a starting point for a Flutter application.
