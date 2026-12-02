@@ -161,6 +161,12 @@ class _LessonOverviewState extends State<LessonOverview> {
       visibleLessons.map((item) => item.$2),
       widget.results,
     );
+    // When every search result was missed, the retry button covers the round.
+    final showPractice =
+        visibleLessons.isNotEmpty &&
+        (_savedOnly ||
+            _unansweredOnly ||
+            (query.isNotEmpty && missed.length < visibleLessons.length));
     return SafeArea(
       child: ListView(
         shrinkWrap: true,
@@ -233,7 +239,7 @@ class _LessonOverviewState extends State<LessonOverview> {
               ],
             ),
           ),
-          if (_savedOnly && visibleLessons.isNotEmpty)
+          if (showPractice)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
               child: FilledButton.icon(
@@ -246,8 +252,8 @@ class _LessonOverviewState extends State<LessonOverview> {
                 icon: const Icon(Icons.quiz_outlined),
                 label: Text(l10n.startQuizRound(visibleLessons.length)),
               ),
-            )
-          else if (!_savedOnly && !_unansweredOnly && missed.isNotEmpty)
+            ),
+          if (!_savedOnly && missed.isNotEmpty)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
               child: OutlinedButton.icon(
