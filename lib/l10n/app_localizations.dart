@@ -590,6 +590,24 @@ abstract class AppLocalizations {
   /// **'Review complete'**
   String get reviewComplete;
 
+  /// No description provided for @roundAnswers.
+  ///
+  /// In en, this message translates to:
+  /// **'Answers this round'**
+  String get roundAnswers;
+
+  /// No description provided for @yourAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer: {answer}'**
+  String yourAnswer(String answer);
+
+  /// No description provided for @correctAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct answer: {answer}'**
+  String correctAnswer(String answer);
+
   /// No description provided for @reviewScore.
   ///
   /// In en, this message translates to:

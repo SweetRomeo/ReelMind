@@ -293,6 +293,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reviewComplete => 'Review complete';
 
   @override
+  String get roundAnswers => 'Answers this round';
+
+  @override
+  String yourAnswer(String answer) {
+    return 'Your answer: $answer';
+  }
+
+  @override
+  String correctAnswer(String answer) {
+    return 'Correct answer: $answer';
+  }
+
+  @override
   String reviewScore(int correct, int total) {
     return '$correct of $total correct';
   }

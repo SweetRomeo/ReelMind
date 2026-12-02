@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/quiz_data.dart';
 import '../l10n/app_localizations.dart';
 import '../models/learning_reel.dart';
+import '../models/quiz_question.dart';
 import 'quiz_screen.dart';
 
 class LessonReviewScreen extends StatefulWidget {
@@ -21,14 +22,13 @@ class LessonReviewScreen extends StatefulWidget {
 
 class _LessonReviewScreenState extends State<LessonReviewScreen> {
   late List<LessonId> _round = widget.lessons;
-  final _missed = <LessonId>[];
+  final _selections = <int>[];
   int _index = 0;
 
-  void _retryMissed() {
-    if (_missed.isEmpty) return;
+  void _retryMissed(List<LessonId> missed) {
     setState(() {
-      _round = List.of(_missed);
-      _missed.clear();
+      _round = missed;
+      _selections.clear();
       _index = 0;
     });
   }
@@ -39,21 +39,34 @@ class _LessonReviewScreenState extends State<LessonReviewScreen> {
     final total = _round.length;
     if (_index < total) {
       final lesson = _round[_index];
+      final question = quizForReel(lesson, l10n);
       final nextIndex = _index + 1;
       return QuizScreen(
         key: ValueKey(lesson),
-        question: quizForReel(lesson, l10n),
+        question: question,
         title: l10n.reviewQuestion(nextIndex, total),
         hasVideo: false,
         nextLabel: nextIndex == total ? l10n.seeResults : l10n.nextQuestion,
-        onAnswer: (correct) async {
-          await widget.onAnswer(lesson, correct);
-          if (mounted && !correct) _missed.add(lesson);
+        onAnswer: (selected) async {
+          await widget.onAnswer(lesson, question.isCorrect(selected));
+          if (mounted) _selections.add(selected);
         },
         onNext: () => setState(() => _index = nextIndex),
       );
     }
 
+    final answers = [
+      for (final (index, lesson) in _round.indexed)
+        (
+          lesson: lesson,
+          question: quizForReel(lesson, l10n),
+          selected: _selections[index],
+        ),
+    ];
+    final missed = [
+      for (final answer in answers)
+        if (!answer.question.isCorrect(answer.selected)) answer.lesson,
+    ];
     return Scaffold(
       appBar: AppBar(title: Text(l10n.reviewComplete)),
       body: SafeArea(
@@ -66,27 +79,68 @@ class _LessonReviewScreenState extends State<LessonReviewScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    l10n.reviewScore(total - _missed.length, total),
+                    l10n.reviewScore(total - missed.length, total),
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.headlineMedium,
                   ),
                   const SizedBox(height: 24),
-                  if (_missed.isNotEmpty)
+                  if (missed.isNotEmpty)
                     FilledButton.icon(
-                      onPressed: _retryMissed,
+                      onPressed: () => _retryMissed(missed),
                       icon: const Icon(Icons.replay),
-                      label: Text(l10n.reviewMistakes(_missed.length)),
+                      label: Text(l10n.reviewMistakes(missed.length)),
                     ),
                   TextButton(
                     onPressed: () => Navigator.pop(context),
                     child: Text(l10n.backToFeed),
                   ),
+                  const SizedBox(height: 24),
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      l10n.roundAnswers,
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                  ),
+                  for (final answer in answers)
+                    _AnswerTile(
+                      question: answer.question,
+                      selected: answer.selected,
+                    ),
                 ],
               ),
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+class _AnswerTile extends StatelessWidget {
+  const _AnswerTile({required this.question, required this.selected});
+
+  final QuizQuestion question;
+  final int selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final correct = question.isCorrect(selected);
+    return ExpansionTile(
+      title: Text(question.question),
+      subtitle: Text(
+        correct ? l10n.quizAnsweredCorrectly : l10n.quizAnsweredIncorrectly,
+      ),
+      expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+      childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      children: [
+        Text(l10n.yourAnswer(question.options[selected])),
+        if (!correct)
+          Text(l10n.correctAnswer(question.options[question.correctIndex])),
+        const SizedBox(height: 8),
+        Text(question.explanation),
+      ],
     );
   }
 }

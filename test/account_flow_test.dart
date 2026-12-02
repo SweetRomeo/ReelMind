@@ -250,6 +250,26 @@ void main() {
       await openReview(1);
       expect(find.text('What does compound interest include?'), findsOneWidget);
       expect(find.text('Review · 1/1'), findsOneWidget);
+      accounts.failNextSave = true;
+      await tester.tap(find.text('Only new deposits'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Interest earned on previous interest'));
+      await tester.pumpAndSettle();
+      final results = find.text('See results');
+      await tester.ensureVisible(results);
+      await tester.tap(results);
+      await tester.pumpAndSettle();
+      expect(find.text('1 of 1 correct'), findsOneWidget);
+      expect(find.text('Answers this round'), findsOneWidget);
+      final question = find.text('What does compound interest include?');
+      await tester.ensureVisible(question);
+      await tester.tap(question);
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Your answer: Interest earned on previous interest'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Only new deposits'), findsNothing);
       expect(await store.load(), {LessonId.musicalTempo: false});
     },
   );
