@@ -240,20 +240,29 @@ class _VideoFeedScreenState extends State<VideoFeedScreen> {
     () => showModalBottomSheet<T>(context: context, builder: builder),
   );
 
-  Future<void> _openLessonOverview(List<LearningReel> reels) =>
-      _whileFeedPaused<void>(() async {
-        final choice = await showModalBottomSheet<LessonOverviewChoice>(
-          context: context,
-          scrollControlDisabledMaxHeightRatio: 0.85,
-          builder: (_) => LessonOverview(
-            reels: reels,
+  Future<void> _openLessonOverview() => _whileFeedPaused<void>(() async {
+    final choice = await showModalBottomSheet<LessonOverviewChoice>(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(context).height * 0.85,
+          ),
+          child: LessonOverview(
+            reels: buildReels(AppLocalizations.of(context)!),
             results: _results,
             savedLessons: _savedLessons,
             activeIndex: _activeIndex,
           ),
-        );
-        await _handleLessonChoice(choice);
-      });
+        ),
+      ),
+    );
+    await _handleLessonChoice(choice);
+  });
 
   Future<void> _handleLessonChoice(LessonOverviewChoice? choice) async {
     if (!mounted) return;
@@ -468,7 +477,7 @@ class _VideoFeedScreenState extends State<VideoFeedScreen> {
                 isActive: index == _activeIndex && !_isOverlayOpen,
                 muted: _muted,
                 onMuteChanged: (muted) => setState(() => _muted = muted),
-                onOverviewPressed: () => _openLessonOverview(reels),
+                onOverviewPressed: _openLessonOverview,
                 onAccountPressed: _openAccount,
                 signedIn: _account != null,
                 showTranscript: _showFeedSheet<Duration>,

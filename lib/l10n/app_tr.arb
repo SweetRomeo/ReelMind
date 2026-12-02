@@ -64,6 +64,8 @@
   "quizComingSoon": "Quiz özelliği yakında!",
   "swipeHint": "Yeni bilgiler için yukarı kaydır ↑",
   "lessonOverview": "Dersler",
+  "searchLessons": "Başlık veya konu ara",
+  "noMatchingLessons": "Eşleşen ders bulunamadı.",
   "lessonProgress": "Ders ilerlemen",
   "viewProgress": "İlerlememi gör",
   "continueWithLesson": "“{title}” dersiyle devam et",

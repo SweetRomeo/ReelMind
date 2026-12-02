@@ -246,6 +246,95 @@ void main() {
     },
   );
 
+  testWidgets(
+    'Turkish search matches title and topic and opens the original feed card',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(320, 568);
+      addTearDown(tester.view.reset);
+      await restartApp(tester);
+      await selectLanguage(tester, 'Türkçe');
+      await tester.tap(find.byTooltip('Dersler'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Başlık veya konu ara'));
+      await tester.pumpAndSettle();
+      tester.view.viewInsets = const FakeViewPadding(bottom: 260);
+      await tester.pumpAndSettle();
+      final search = find.byType(TextField);
+      await tester.enterText(search, '  GOKYUZU   BİLİM  ');
+      await tester.pumpAndSettle();
+      expect(
+        find.widgetWithText(ListTile, 'Gökyüzü neden mavidir?'),
+        findsOneWidget,
+      );
+      expect(find.byType(ListTile), findsOneWidget);
+      await tester.enterText(search, 'COGRAFYA   olculur');
+      await tester.pumpAndSettle();
+      final mapLesson = find.widgetWithText(
+        ListTile,
+        'Haritada mesafe nasıl ölçülür?',
+      );
+      expect(find.byType(ListTile), findsOneWidget);
+      await tester.ensureVisible(mapLesson);
+      await tester.pumpAndSettle();
+      expect(tester.getCenter(mapLesson).dy, lessThan(568 - 260));
+      await tester.tap(mapLesson);
+      tester.view.resetViewInsets();
+      await tester.pumpAndSettle();
+      expect(find.text('$total/$total'), findsOneWidget);
+      expect(find.text('Haritada mesafe nasıl ölçülür?'), findsOneWidget);
+    },
+  );
+
+  testWidgets('Search composes with saved and unanswered practice filters', (
+    tester,
+  ) async {
+    final bookmarks = SavedLessonStore();
+    final progress = QuizProgressStore();
+    for (final lesson in [
+      LessonId.skyColor,
+      LessonId.apiIntro,
+      LessonId.mapScale,
+    ]) {
+      await bookmarks.setSaved(lesson, true);
+    }
+    await progress.save(LessonId.skyColor, isCorrect: false);
+    await progress.save(LessonId.compoundInterest, isCorrect: false);
+    await restartApp(tester);
+    Future<void> tap(Finder target) async {
+      await tester.ensureVisible(target);
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+
+    await tap(find.byTooltip('Lessons'));
+    await tap(find.byTooltip('Search by title or topic'));
+    final field = find.byType(TextField);
+    Future<void> search(String value) async {
+      await tester.enterText(field, value);
+      await tester.pumpAndSettle();
+    }
+
+    await search('science');
+    expect(find.text('Retry missed questions (1)'), findsOneWidget);
+    await tap(find.text('Saved lessons'));
+    await tap(find.text('Unanswered quizzes'));
+    expect(find.text('No matching lessons.'), findsOneWidget);
+    expect(find.textContaining('Practice '), findsNothing);
+    await tap(find.byTooltip('Clear text'));
+    expect(find.text('Practice 2 questions'), findsOneWidget);
+    await search('geography');
+    expect(find.text('Practice 1 question'), findsOneWidget);
+    await tap(find.byType(BackButton));
+    expect(field, findsNothing);
+    expect(find.text('Practice 2 questions'), findsOneWidget);
+    await tap(find.byTooltip('Search by title or topic'));
+    await search('api');
+    await tap(find.text('Practice 1 question'));
+    expect(find.text('What is the main purpose of an API?'), findsOneWidget);
+    expect(find.text('Review · 1/1'), findsOneWidget);
+  });
+
   testWidgets('Lesson list shows saved results and jumps to a lesson', (
     tester,
   ) async {

@@ -10,6 +10,8 @@ Tap the bookmark on a lesson to save or remove it. Open **Lessons → Saved less
 
 In **Saved lessons**, start a practice round to answer one question per listed lesson. Select **Unanswered quizzes** first to focus on the ones you have left. Each answer updates your quiz progress, even if you leave the round early.
 
+Use the search icon in **Lessons** to find a title or topic in the current language. Search works with both filters and limits a quiz round to the matching lessons.
+
 ### Run the account service locally
 
 From the project root on Windows, use Python 3.10 or later to start the Django API and its SQLite database.
