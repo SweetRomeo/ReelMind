@@ -568,10 +568,41 @@ void main() {
       await tap('8 km');
       await tap('Sonucu gör');
       expect(find.text('2 soruda 1 doğru'), findsOneWidget);
+      expect(find.text('Bu turdaki yanıtların'), findsOneWidget);
+      final questions = tester.widgetList<ExpansionTile>(
+        find.byType(ExpansionTile),
+      );
+      expect(questions.map((tile) => (tile.title as Text).data), [
+        "API'nin temel amacı nedir?",
+        'Ölçeğin her bölümü 2 km’yi gösteriyor. Dört bölüm uzunluğundaki bir çizgi kaç kilometreyi gösterir?',
+      ]);
+      await tap("API'nin temel amacı nedir?");
+      expect(
+        find.text('Yanıtın: Cihazın bataryasını şarj etmek'),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          'Doğru yanıt: Uygulamaların veri alışverişi yapmasını sağlamak',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('başka bir uygulamadan nasıl veri isteyeceğini'),
+        findsOneWidget,
+      );
       await tap('Yanlışları tekrar çöz (1)');
       await tap('Uygulamaların veri alışverişi yapmasını sağlamak');
       await tap('Sonucu gör');
       expect(find.text('1 soruda 1 doğru'), findsOneWidget);
+      expect(find.byType(ExpansionTile), findsOneWidget);
+      await tap("API'nin temel amacı nedir?");
+      expect(
+        find.text('Yanıtın: Uygulamaların veri alışverişi yapmasını sağlamak'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Cihazın bataryasını'), findsNothing);
+      expect(find.textContaining('Doğru yanıt:'), findsNothing);
       await tap('Akışa dön');
       expect(await progress.load(), {
         LessonId.skyColor: true,

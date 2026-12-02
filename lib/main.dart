@@ -421,7 +421,8 @@ class _VideoFeedScreenState extends State<VideoFeedScreen> {
                 showProgress ? QuizAction.viewProgress : QuizAction.nextLesson,
               ),
               hasVideo: reel.videoSource != null,
-              onAnswer: (correct) => _saveAnswer(context, lessonId, correct),
+              onAnswer: (selected) =>
+                  _saveAnswer(context, lessonId, question.isCorrect(selected)),
             ),
           ),
         );

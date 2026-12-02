@@ -12,7 +12,7 @@ class QuizScreen extends StatefulWidget {
   final String? nextLabel;
   final VoidCallback? onNext;
   final bool hasVideo;
-  final Future<void> Function(bool isCorrect) onAnswer;
+  final Future<void> Function(int selectedIndex) onAnswer;
 
   const QuizScreen({
     super.key,
@@ -42,7 +42,7 @@ class _QuizScreenState extends State<QuizScreen> {
     });
 
     try {
-      await widget.onAnswer(widget.question.isCorrect(index));
+      await widget.onAnswer(index);
       if (mounted) setState(() => _selectedIndex = index);
     } catch (_) {
       if (mounted) setState(() => _saveFailed = true);

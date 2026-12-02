@@ -287,6 +287,19 @@ class AppLocalizationsTr extends AppLocalizations {
   String get reviewComplete => 'Tekrar tamamlandı';
 
   @override
+  String get roundAnswers => 'Bu turdaki yanıtların';
+
+  @override
+  String yourAnswer(String answer) {
+    return 'Yanıtın: $answer';
+  }
+
+  @override
+  String correctAnswer(String answer) {
+    return 'Doğru yanıt: $answer';
+  }
+
+  @override
   String reviewScore(int correct, int total) {
     return '$total soruda $correct doğru';
   }
