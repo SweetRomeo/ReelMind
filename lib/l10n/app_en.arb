@@ -68,6 +68,8 @@
   "quizComingSoon": "Quiz coming soon!",
   "swipeHint": "Swipe up to learn more ↑",
   "lessonOverview": "Lessons",
+  "searchLessons": "Search by title or topic",
+  "noMatchingLessons": "No matching lessons.",
   "lessonProgress": "Lesson progress",
   "viewProgress": "View progress",
   "continueWithLesson": "Continue with “{title}”",

@@ -219,6 +219,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lessonOverview => 'Lessons';
 
   @override
+  String get searchLessons => 'Search by title or topic';
+
+  @override
+  String get noMatchingLessons => 'No matching lessons.';
+
+  @override
   String get lessonProgress => 'Lesson progress';
 
   @override

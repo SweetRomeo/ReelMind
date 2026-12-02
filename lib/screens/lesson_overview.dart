@@ -37,7 +37,7 @@ String lessonProgressLabel(
 }
 
 List<LessonId> _missedLessons(
-  List<LearningReel> reels,
+  Iterable<LearningReel> reels,
   Map<LessonId, bool> results,
 ) => [
   for (final reel in reels)
@@ -122,17 +122,45 @@ class LessonOverview extends StatefulWidget {
 class _LessonOverviewState extends State<LessonOverview> {
   bool _savedOnly = false;
   bool _unansweredOnly = false;
+  final _search = TextEditingController();
+  bool _searchOpen = false;
+
+  // Accept Turkish letters and their common unaccented keyboard equivalents.
+  String _searchText(String value) => value
+      .toLowerCase()
+      .replaceAll(RegExp(r'[\u0300-\u036f]'), '')
+      .replaceAll('ı', 'i')
+      .replaceAll('ç', 'c')
+      .replaceAll('ğ', 'g')
+      .replaceAll('ö', 'o')
+      .replaceAll('ş', 's')
+      .replaceAll('ü', 'u');
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final query = _searchText(_search.text).trim();
+    final terms = query.split(RegExp(r'\s+'));
     final visibleLessons = [
       for (final (index, reel) in widget.reels.indexed)
         if ((!_savedOnly || widget.savedLessons.contains(reel.id)) &&
-            (!_unansweredOnly || !widget.results.containsKey(reel.id)))
+            (!_unansweredOnly || !widget.results.containsKey(reel.id)) &&
+            (query.isEmpty ||
+                terms.every(
+                  _searchText('${reel.title} ${reel.category}').contains,
+                )))
           (index, reel),
     ];
-    final missed = _missedLessons(widget.reels, widget.results);
+    final missed = _missedLessons(
+      visibleLessons.map((item) => item.$2),
+      widget.results,
+    );
     return SafeArea(
       child: ListView(
         shrinkWrap: true,
@@ -142,13 +170,49 @@ class _LessonOverviewState extends State<LessonOverview> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Semantics(
-                  header: true,
-                  child: Text(
-                    l10n.lessonOverview,
-                    style: Theme.of(context).textTheme.titleLarge,
+                if (_searchOpen)
+                  TextField(
+                    controller: _search,
+                    autofocus: true,
+                    textInputAction: TextInputAction.search,
+                    decoration: InputDecoration(
+                      labelText: l10n.searchLessons,
+                      prefixIcon: BackButton(
+                        onPressed: () => setState(() {
+                          _searchOpen = false;
+                          _search.clear();
+                        }),
+                      ),
+                      suffixIcon: _search.text.isEmpty
+                          ? null
+                          : IconButton(
+                              tooltip: MaterialLocalizations.of(context)
+                                  .clearButtonTooltip,
+                              icon: const Icon(Icons.clear),
+                              onPressed: () => setState(_search.clear),
+                            ),
+                    ),
+                    onChanged: (_) => setState(() {}),
+                  )
+                else
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Semantics(
+                          header: true,
+                          child: Text(
+                            l10n.lessonOverview,
+                            style: Theme.of(context).textTheme.titleLarge,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: l10n.searchLessons,
+                        icon: const Icon(Icons.search),
+                        onPressed: () => setState(() => _searchOpen = true),
+                      ),
+                    ],
                   ),
-                ),
                 Wrap(
                   spacing: 8,
                   children: [
@@ -195,11 +259,16 @@ class _LessonOverviewState extends State<LessonOverview> {
           if (visibleLessons.isEmpty)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-              child: Text(switch (_savedOnly) {
-                true when widget.savedLessons.isEmpty => l10n.noSavedLessons,
-                true => l10n.allSavedLessonsAnswered,
-                false => l10n.allLessonsAnswered,
-              }),
+              child: Text(
+                query.isNotEmpty
+                    ? l10n.noMatchingLessons
+                    : switch (_savedOnly) {
+                        true when widget.savedLessons.isEmpty =>
+                          l10n.noSavedLessons,
+                        true => l10n.allSavedLessonsAnswered,
+                        false => l10n.allLessonsAnswered,
+                      },
+              ),
             ),
           for (final (index, reel) in visibleLessons)
             ListTile(

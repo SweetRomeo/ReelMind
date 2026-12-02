@@ -476,6 +476,18 @@ abstract class AppLocalizations {
   /// **'Lessons'**
   String get lessonOverview;
 
+  /// No description provided for @searchLessons.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by title or topic'**
+  String get searchLessons;
+
+  /// No description provided for @noMatchingLessons.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching lessons.'**
+  String get noMatchingLessons;
+
   /// No description provided for @lessonProgress.
   ///
   /// In en, this message translates to:

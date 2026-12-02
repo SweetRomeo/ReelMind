@@ -219,6 +219,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get lessonOverview => 'Dersler';
 
   @override
+  String get searchLessons => 'Başlık veya konu ara';
+
+  @override
+  String get noMatchingLessons => 'Eşleşen ders bulunamadı.';
+
+  @override
   String get lessonProgress => 'Ders ilerlemen';
 
   @override
