@@ -8,9 +8,7 @@ The person icon in the feed opens email registration and sign-in. Guest quiz ans
 
 Tap the bookmark on a lesson to save or remove it. Open **Lessons → Saved lessons** to revisit a saved lesson. Guest bookmarks stay on the device. Account bookmarks load when you sign in on another device.
 
-In **Saved lessons**, start a practice round to answer one question per listed lesson. Select **Unanswered quizzes** first to focus on the ones you have left. Each answer updates your quiz progress, even if you leave the round early.
-
-Use the search icon in **Lessons** to find a title or topic in the current language. Search works with both filters and limits a quiz round to the matching lessons.
+In **Lessons**, search for a title or topic in the current language, select **Saved lessons** or **Unanswered quizzes**, or combine them. Start a practice round to answer one question per matching lesson in feed order. You can also retry just the missed questions in your search results. Each answer updates your quiz progress, even if you leave the round early.
 
 ### Run the account service locally
 

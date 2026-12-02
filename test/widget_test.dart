@@ -317,6 +317,7 @@ void main() {
 
     await search('science');
     expect(find.text('Retry missed questions (1)'), findsOneWidget);
+    expect(find.text('Practice 1 question'), findsNothing);
     await tap(find.text('Saved lessons'));
     await tap(find.text('Unanswered quizzes'));
     expect(find.text('No matching lessons.'), findsOneWidget);
@@ -333,6 +334,51 @@ void main() {
     await tap(find.text('Practice 1 question'));
     expect(find.text('What is the main purpose of an API?'), findsOneWidget);
     expect(find.text('Review · 1/1'), findsOneWidget);
+  });
+
+  testWidgets('Search starts a quiz round with the matching unsaved lessons', (
+    tester,
+  ) async {
+    final progress = QuizProgressStore();
+    await progress.save(LessonId.skyColor, isCorrect: false);
+    await progress.save(LessonId.apiIntro, isCorrect: false);
+    await restartApp(tester);
+
+    Future<void> tap(Finder target) async {
+      await tester.ensureVisible(target);
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+
+    await tap(find.byTooltip('Lessons'));
+    await tap(find.byTooltip('Search by title or topic'));
+    final search = find.byType(TextField);
+    await tester.enterText(search, '   ');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Practice '), findsNothing);
+    expect(find.text('Retry missed questions (2)'), findsOneWidget);
+
+    await tester.enterText(search, 'What is');
+    await tester.pumpAndSettle();
+    expect(find.text('Retry missed questions (1)'), findsOneWidget);
+    await tap(find.text('Practice 3 questions'));
+    expect(find.text('Review · 1/3'), findsOneWidget);
+    await tap(find.text('Allow applications to exchange data'));
+    await tap(find.text('Next question'));
+    expect(find.text('Review · 2/3'), findsOneWidget);
+    await tap(find.text('Interest earned on previous interest'));
+    await tap(find.text('Next question'));
+    expect(find.text('Review · 3/3'), findsOneWidget);
+    await tap(find.text('Two beats'));
+    await tap(find.text('See results'));
+    expect(find.text('3 of 3 correct'), findsOneWidget);
+    expect(await progress.load(), {
+      LessonId.skyColor: false,
+      LessonId.apiIntro: true,
+      LessonId.compoundInterest: true,
+      LessonId.musicalTempo: true,
+    });
+    expect(await SavedLessonStore().load(), isEmpty);
   });
 
   testWidgets('Lesson list shows saved results and jumps to a lesson', (
@@ -449,6 +495,7 @@ void main() {
       await tap(find.text('Unanswered quizzes'));
       expect(find.byType(ListTile), findsNWidgets(2));
       expect(find.widgetWithText(ListTile, 'What is tempo?'), findsOneWidget);
+      expect(find.text('Practice 2 questions'), findsOneWidget);
       expect(find.text('Retry missed questions (1)'), findsNothing);
       await tap(find.text('Saved lessons'));
       expect(find.byType(ListTile), findsOneWidget);
@@ -468,11 +515,10 @@ void main() {
       );
       await tap(find.text('Kaydedilenler'));
       expect(find.byType(ListTile), findsOneWidget);
-      await tap(find.byType(ListTile));
-      expect(find.text('Tempo nedir?'), findsOneWidget);
-
-      await tap(find.text('Bilgini Test Et'));
+      await tap(find.text('Test turuna başla (1 soru)'));
+      expect(find.text('Tekrar · 1/1'), findsOneWidget);
       await tap(find.text('İki vuruş'));
+      await tap(find.text('Sonucu gör'));
       await tap(find.text('Akışa dön'));
       await tap(find.byTooltip('Dersler'));
       await tap(find.text('Yanıtlanmamış testler'));
