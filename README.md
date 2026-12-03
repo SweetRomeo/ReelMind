@@ -10,7 +10,7 @@ Tap the bookmark on a lesson to save or remove it. Open **Lessons → Saved less
 
 In **Lessons**, search for a title or topic in the current language, select **Saved lessons** or **Unanswered quizzes**, or combine them. Start a practice round to answer one question per matching lesson in feed order. You can also retry just the missed questions in your search results. Each answer updates your quiz progress, even if you leave the round early.
 
-After a round, expand a question under **Answers this round** to see your answer and its explanation. Missed questions also show the correct answer. If you retry them, the next summary shows the answers from that retry.
+After a round, expand a question under **Answers this round** to see your answer and its explanation. Select **Open lesson in feed** to return to that question’s lesson. Missed questions also show the correct answer. If you retry them, the next summary shows the answers from that retry.
 
 ### Run the account service locally
 

@@ -290,6 +290,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get roundAnswers => 'Bu turdaki yanıtların';
 
   @override
+  String get openLessonInFeed => 'Dersi akışta aç';
+
+  @override
   String yourAnswer(String answer) {
     return 'Yanıtın: $answer';
   }

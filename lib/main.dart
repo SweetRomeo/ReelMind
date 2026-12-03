@@ -266,21 +266,26 @@ class _VideoFeedScreenState extends State<VideoFeedScreen> {
 
   Future<void> _handleLessonChoice(LessonOverviewChoice? choice) async {
     if (!mounted) return;
+    final int index;
     switch (choice) {
-      case OpenLesson(:final index):
-        if (index != _activeIndex) _pageController.jumpToPage(index);
+      case OpenLesson(index: final lessonIndex):
+        index = lessonIndex;
       case ReviewLessons(:final lessons):
-        await Navigator.of(context).push<void>(
-          MaterialPageRoute(
+        final lesson = await Navigator.of(context).push<LessonId>(
+          MaterialPageRoute<LessonId>(
             builder: (routeContext) => LessonReviewScreen(
               lessons: lessons,
               onAnswer: (id, correct) => _saveAnswer(routeContext, id, correct),
             ),
           ),
         );
+        if (!mounted || lesson == null) return;
+        final reels = buildReels(AppLocalizations.of(context)!);
+        index = reels.indexWhere((reel) => reel.id == lesson);
       case null:
-        break;
+        return;
     }
+    if (index >= 0 && index != _activeIndex) _pageController.jumpToPage(index);
   }
 
   Future<void> _openAccount() => _whileFeedPaused<void>(
