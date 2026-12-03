@@ -106,6 +106,7 @@ class _LessonReviewScreenState extends State<LessonReviewScreen> {
                     _AnswerTile(
                       question: answer.question,
                       selected: answer.selected,
+                      onOpenLesson: () => Navigator.pop(context, answer.lesson),
                     ),
                 ],
               ),
@@ -118,10 +119,15 @@ class _LessonReviewScreenState extends State<LessonReviewScreen> {
 }
 
 class _AnswerTile extends StatelessWidget {
-  const _AnswerTile({required this.question, required this.selected});
+  const _AnswerTile({
+    required this.question,
+    required this.selected,
+    required this.onOpenLesson,
+  });
 
   final QuizQuestion question;
   final int selected;
+  final VoidCallback onOpenLesson;
 
   @override
   Widget build(BuildContext context) {
@@ -140,6 +146,12 @@ class _AnswerTile extends StatelessWidget {
           Text(l10n.correctAnswer(question.options[question.correctIndex])),
         const SizedBox(height: 8),
         Text(question.explanation),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          onPressed: onOpenLesson,
+          icon: const Icon(Icons.menu_book_outlined),
+          label: Text(l10n.openLessonInFeed),
+        ),
       ],
     );
   }

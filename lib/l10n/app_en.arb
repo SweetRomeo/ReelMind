@@ -92,6 +92,7 @@
   "seeResults": "See results",
   "reviewComplete": "Review complete",
   "roundAnswers": "Answers this round",
+  "openLessonInFeed": "Open lesson in feed",
   "yourAnswer": "Your answer: {answer}",
   "@yourAnswer": {"placeholders": {"answer": {"type": "String"}}},
   "correctAnswer": "Correct answer: {answer}",

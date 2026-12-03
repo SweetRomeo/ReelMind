@@ -596,6 +596,12 @@ abstract class AppLocalizations {
   /// **'Answers this round'**
   String get roundAnswers;
 
+  /// No description provided for @openLessonInFeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Open lesson in feed'**
+  String get openLessonInFeed;
+
   /// No description provided for @yourAnswer.
   ///
   /// In en, this message translates to:

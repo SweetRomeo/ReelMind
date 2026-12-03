@@ -622,6 +622,52 @@ void main() {
     },
   );
 
+  testWidgets('Opening an answer shows its lesson in the full feed', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(320, 568));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final progress = QuizProgressStore();
+    await progress.save(LessonId.apiIntro, isCorrect: false);
+    await progress.save(LessonId.mapScale, isCorrect: false);
+    await restartApp(tester);
+    await selectLanguage(tester, 'Türkçe');
+
+    Future<void> tap(Finder target) async {
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+
+    await tap(find.byTooltip('Dersler'));
+    await tap(find.text('Yanlışları tekrar çöz (2)'));
+    await tap(find.text('Uygulamaların veri alışverişi yapmasını sağlamak'));
+    await tap(find.text('Sonraki soru'));
+    await tap(find.text('6 km'));
+    await tap(find.text('Sonucu gör'));
+    expect(find.text('2 soruda 1 doğru'), findsOneWidget);
+
+    await tap(find.text("API'nin temel amacı nedir?"));
+    final mapQuestion = find.textContaining('Ölçeğin her bölümü');
+    await tap(mapQuestion);
+    final mapAnswer = find.ancestor(
+      of: mapQuestion,
+      matching: find.byType(ExpansionTile),
+    );
+    await tap(
+      find.descendant(of: mapAnswer, matching: find.text('Dersi akışta aç')),
+    );
+
+    expect(find.text('Haritada mesafe nasıl ölçülür?'), findsOneWidget);
+    expect(find.text('$total/$total'), findsOneWidget);
+    expect(find.text('Yanlış yanıtlandı'), findsOneWidget);
+    expect(await progress.load(), {
+      LessonId.apiIntro: true,
+      LessonId.mapScale: false,
+    });
+  });
+
   testWidgets(
     'Progress links a skipped quiz and counts the out-of-order finish',
     (tester) async {

@@ -453,7 +453,18 @@ void main() {
       await tapLabel('Interest earned on previous interest');
       await tapLabel('See results');
       expect(find.text('1 of 1 correct'), findsOneWidget);
-      await tapLabel('Back to feed');
+      await tapLabel('What does compound interest include?');
+      expect(fake.playingIds, isEmpty);
+      await tapLabel('Open lesson in feed');
+      expect(find.text('What is compound interest?'), findsOneWidget);
+      final activePlayer = tester
+          .widgetList<ReelVideoPlayer>(find.byType(ReelVideoPlayer))
+          .singleWhere((player) => player.isActive);
+      expect(
+        activePlayer.source.location,
+        'assets/videos/compound_interest_en_001.mp4',
+      );
+      expect(fake.volumes[fake.playingIds.single], 1);
       expect(find.text('Answered 6/6 · Correct 6/6'), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();

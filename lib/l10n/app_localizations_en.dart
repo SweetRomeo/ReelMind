@@ -296,6 +296,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get roundAnswers => 'Answers this round';
 
   @override
+  String get openLessonInFeed => 'Open lesson in feed';
+
+  @override
   String yourAnswer(String answer) {
     return 'Your answer: $answer';
   }

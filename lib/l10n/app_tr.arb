@@ -84,6 +84,7 @@
   "seeResults": "Sonucu gör",
   "reviewComplete": "Tekrar tamamlandı",
   "roundAnswers": "Bu turdaki yanıtların",
+  "openLessonInFeed": "Dersi akışta aç",
   "yourAnswer": "Yanıtın: {answer}",
   "correctAnswer": "Doğru yanıt: {answer}",
   "reviewScore": "{total} soruda {correct} doğru",
