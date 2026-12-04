@@ -228,14 +228,14 @@ void main() {
       await tester.pumpWidget(ReelMindApp(accountService: accounts));
       await tester.pumpAndSettle();
 
-      Future<void> openReview(int count) async {
-        await tester.tap(find.byTooltip('Lessons'));
+      Future<void> openReview(String entry, int count) async {
+        await tester.tap(find.byTooltip(entry));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Retry missed questions ($count)'));
         await tester.pumpAndSettle();
       }
 
-      await openReview(2);
+      await openReview('Lessons', 2);
       accounts.failNextSave = true;
       await tester.tap(find.text('Blue'));
       await tester.pumpAndSettle();
@@ -247,7 +247,7 @@ void main() {
       expect(accounts.current!.results[LessonId.skyColor], true);
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
-      await openReview(1);
+      await openReview('View progress', 1);
       expect(find.text('What does compound interest include?'), findsOneWidget);
       expect(find.text('Review · 1/1'), findsOneWidget);
       accounts.failNextSave = true;

@@ -318,6 +318,54 @@ void main() {
     },
   );
 
+  testWidgets(
+    'The feed progress counter pauses playback and opens the first unanswered lesson',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(320, 568);
+      addTearDown(tester.view.reset);
+      tester.platformDispatcher.localesTestValue = const [Locale('tr')];
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      await tester.pumpWidget(const ReelMindApp());
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Dersler'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(ListTile, 'API nedir?'));
+      await tester.pumpAndSettle();
+      expect(find.text('API nedir?'), findsOneWidget);
+      await tester.tap(find.byTooltip('Duraklat'));
+      await tester.pumpAndSettle();
+      expect(fake.playingIds, isEmpty);
+      await tester.tap(find.byTooltip('Oynat'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Sesi aç'));
+      await tester.pumpAndSettle();
+      final apiPlayer = fake.playingIds.single;
+
+      final counter = find.byTooltip('İlerlememi gör');
+      await tester.tap(counter);
+      await tester.pumpAndSettle();
+      expect(find.text('Ders ilerlemen'), findsOneWidget);
+      expect(find.textContaining('Yanlışları tekrar çöz'), findsNothing);
+      expect(fake.playingIds, isEmpty);
+      await tester.tap(find.text('Akışa dön'));
+      await tester.pumpAndSettle();
+      expect(fake.playingIds, {apiPlayer});
+      expect(fake.volumes[apiPlayer], 1);
+
+      await tester.tap(counter);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('“Gökyüzü neden mavidir?” dersiyle devam et'));
+      await tester.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsNothing);
+      expect(find.text('Gökyüzü neden mavidir?'), findsOneWidget);
+      expect(fake.playingIds.single, isNot(apiPlayer));
+      expect(fake.volumes[fake.playingIds.single], 1);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+    },
+  );
+
   testWidgets('Quiz pauses video and returning resumes playback', (
     tester,
   ) async {
