@@ -264,6 +264,18 @@ class _VideoFeedScreenState extends State<VideoFeedScreen> {
     await _handleLessonChoice(choice);
   });
 
+  Future<void> _showLessonProgress() async {
+    final choice = await showModalBottomSheet<LessonOverviewChoice>(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => LessonProgressSummary(
+        reels: buildReels(AppLocalizations.of(context)!),
+        results: _results,
+      ),
+    );
+    await _handleLessonChoice(choice);
+  }
+
   Future<void> _handleLessonChoice(LessonOverviewChoice? choice) async {
     if (!mounted) return;
     final int index;
@@ -435,13 +447,7 @@ class _VideoFeedScreenState extends State<VideoFeedScreen> {
         if (action == QuizAction.nextLesson) {
           _pageController.jumpToPage(index + 1);
         } else if (action == QuizAction.viewProgress) {
-          final choice = await showModalBottomSheet<LessonOverviewChoice>(
-            context: context,
-            isScrollControlled: true,
-            builder: (_) =>
-                LessonProgressSummary(reels: reels, results: _results),
-          );
-          await _handleLessonChoice(choice);
+          await _showLessonProgress();
         }
         return action;
       });
@@ -474,6 +480,8 @@ class _VideoFeedScreenState extends State<VideoFeedScreen> {
                 index: index,
                 total: reels.length,
                 progressSummary: progressSummary,
+                onProgressPressed: () =>
+                    _whileFeedPaused<void>(_showLessonProgress),
                 quizResult: _results[reel.id],
                 isSaved: _savedLessons.contains(reel.id),
                 isSaving: _pendingBookmark?.lesson == reel.id,
@@ -504,6 +512,7 @@ class LearningReelCard extends StatefulWidget {
   final int index;
   final int total;
   final String progressSummary;
+  final VoidCallback onProgressPressed;
   final bool? quizResult;
   final bool isSaved;
   final bool isSaving;
@@ -525,6 +534,7 @@ class LearningReelCard extends StatefulWidget {
     required this.index,
     required this.total,
     required this.progressSummary,
+    required this.onProgressPressed,
     required this.quizResult,
     required this.isSaved,
     required this.isSaving,
@@ -593,6 +603,45 @@ class _LearningReelCardState extends State<LearningReelCard> {
   @override
   Widget build(BuildContext context) {
     final reel = widget.reel;
+    final source = reel.videoSource;
+    if (source != null) {
+      return ReelVideoPlayer(
+        key: ValueKey(source),
+        source: source,
+        isActive: widget.isActive,
+        muted: widget.muted,
+        onMuteChanged: widget.onMuteChanged,
+        replayRequest: _replayRequest,
+        replayFrom: _replayFrom,
+        onPlaybackPositionChanged: (position) =>
+            _playbackPosition.value = position,
+        onCompletionChanged: (completed) =>
+            setState(() => _videoCompleted = completed),
+        overlayBuilder: _buildOverlay,
+      );
+    }
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [reel.color, const Color(0xFF090D1A)],
+            ),
+          ),
+          child: Center(
+            child: Icon(reel.icon, size: 110, color: Colors.white54),
+          ),
+        ),
+        _buildOverlay(context, null),
+      ],
+    );
+  }
+
+  Widget _buildOverlay(BuildContext context, Widget? controls) {
+    final reel = widget.reel;
     final l10n = AppLocalizations.of(context)!;
     final isCompact = MediaQuery.sizeOf(context).height < 650;
     final statusColor = switch (widget.quizResult) {
@@ -604,36 +653,6 @@ class _LearningReelCardState extends State<LearningReelCard> {
     return Stack(
       fit: StackFit.expand,
       children: [
-        // Full-screen video or placeholder.
-        if (reel.videoSource != null)
-          ReelVideoPlayer(
-            key: ValueKey(reel.videoSource),
-            source: reel.videoSource!,
-            isActive: widget.isActive,
-            muted: widget.muted,
-            onMuteChanged: widget.onMuteChanged,
-            replayRequest: _replayRequest,
-            replayFrom: _replayFrom,
-            onPlaybackPositionChanged: (position) =>
-                _playbackPosition.value = position,
-            onCompletionChanged: (completed) {
-              setState(() => _videoCompleted = completed);
-            },
-          )
-        else
-          Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [reel.color, const Color(0xFF090D1A)],
-              ),
-            ),
-            child: Center(
-              child: Icon(reel.icon, size: 110, color: Colors.white54),
-            ),
-          ),
-
         // Gradient to keep text readable.
         const IgnorePointer(
           child: DecoratedBox(
@@ -749,10 +768,31 @@ class _LearningReelCardState extends State<LearningReelCard> {
                     );
                   }),
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  widget.progressSummary,
-                  style: Theme.of(context).textTheme.labelMedium,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Flexible(
+                      child: Tooltip(
+                        message: l10n.viewProgress,
+                        excludeFromSemantics: true,
+                        child: TextButton.icon(
+                          onPressed: widget.onProgressPressed,
+                          style: TextButton.styleFrom(
+                            foregroundColor: Colors.white,
+                            textStyle: Theme.of(context).textTheme.labelMedium,
+                          ),
+                          iconAlignment: IconAlignment.end,
+                          icon: const Icon(Icons.chevron_right, size: 18),
+                          label: Text(
+                            widget.progressSummary,
+                            semanticsLabel:
+                                '${l10n.viewProgress}. ${widget.progressSummary}',
+                          ),
+                        ),
+                      ),
+                    ),
+                    ?controls,
+                  ],
                 ),
 
                 Expanded(

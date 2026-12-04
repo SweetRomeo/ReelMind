@@ -15,6 +15,7 @@ class ReelVideoPlayer extends StatefulWidget {
   final Duration replayFrom;
   final ValueChanged<Duration?>? onPlaybackPositionChanged;
   final ValueChanged<bool>? onCompletionChanged;
+  final Widget Function(BuildContext context, Widget? controls)? overlayBuilder;
 
   const ReelVideoPlayer({
     super.key,
@@ -26,6 +27,7 @@ class ReelVideoPlayer extends StatefulWidget {
     this.replayFrom = Duration.zero,
     this.onPlaybackPositionChanged,
     this.onCompletionChanged,
+    this.overlayBuilder,
   }) : assert((muted == null) == (onMuteChanged == null));
 
   @override
@@ -207,9 +209,7 @@ class _ReelVideoPlayerState extends State<ReelVideoPlayer> {
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+  Widget _buildVideo(AppLocalizations l10n) {
     if (_error case final error?) {
       return Center(
         child: Text(switch (error) {
@@ -224,51 +224,68 @@ class _ReelVideoPlayerState extends State<ReelVideoPlayer> {
       return const Center(child: CircularProgressIndicator());
     }
 
+    return FittedBox(
+      fit: BoxFit.contain,
+      clipBehavior: Clip.hardEdge,
+      child: SizedBox(
+        width: _controller.value.size.width,
+        height: _controller.value.size.height,
+        child: VideoPlayer(_controller),
+      ),
+    );
+  }
+
+  Widget? _buildControls(AppLocalizations l10n, Axis direction) {
+    if (!_ready || _error != null) return null;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: Colors.black54,
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Flex(
+        direction: direction,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ValueListenableBuilder<VideoPlayerValue>(
+            valueListenable: _controller,
+            builder: (context, value, _) => IconButton(
+              tooltip: value.isPlaying ? l10n.pauseVideo : l10n.playVideo,
+              onPressed: _togglePlayback,
+              icon: Icon(
+                value.isPlaying ? Icons.pause_circle : Icons.play_circle,
+                color: Colors.white,
+              ),
+            ),
+          ),
+          IconButton(
+            tooltip: _muted ? l10n.unmuteVideo : l10n.muteVideo,
+            onPressed: _toggleMute,
+            icon: Icon(
+              _muted ? Icons.volume_off : Icons.volume_up,
+              color: Colors.white,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final overlay = widget.overlayBuilder;
+    final controls = _buildControls(
+      l10n,
+      overlay == null ? Axis.vertical : Axis.horizontal,
+    );
     return Stack(
       fit: StackFit.expand,
       children: [
-        FittedBox(
-          fit: BoxFit.contain,
-          clipBehavior: Clip.hardEdge,
-          child: SizedBox(
-            width: _controller.value.size.width,
-            height: _controller.value.size.height,
-            child: VideoPlayer(_controller),
-          ),
-        ),
-        Positioned(
-          top: 112,
-          right: 16,
-          child: Container(
-            decoration: BoxDecoration(
-              color: Colors.black54,
-              borderRadius: BorderRadius.circular(24),
-            ),
-            child: Column(
-              children: [
-                ValueListenableBuilder<VideoPlayerValue>(
-                  valueListenable: _controller,
-                  builder: (context, value, _) => IconButton(
-                    tooltip: value.isPlaying ? l10n.pauseVideo : l10n.playVideo,
-                    onPressed: _togglePlayback,
-                    icon: Icon(
-                      value.isPlaying ? Icons.pause_circle : Icons.play_circle,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-                IconButton(
-                  tooltip: _muted ? l10n.unmuteVideo : l10n.muteVideo,
-                  onPressed: _toggleMute,
-                  icon: Icon(
-                    _muted ? Icons.volume_off : Icons.volume_up,
-                    color: Colors.white,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+        _buildVideo(l10n),
+        if (overlay != null)
+          overlay(context, controls)
+        else if (controls != null)
+          Positioned(top: 112, right: 16, child: controls),
       ],
     );
   }
