@@ -506,6 +506,18 @@ abstract class AppLocalizations {
   /// **'Continue with “{title}”'**
   String continueWithLesson(String title);
 
+  /// No description provided for @practiceRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Answer the remaining question} other{Answer the remaining {count} questions}}'**
+  String practiceRemaining(int count);
+
+  /// No description provided for @practiceAll.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Practice again} other{Practice all {count} questions}}'**
+  String practiceAll(int count);
+
   /// No description provided for @saveLesson.
   ///
   /// In en, this message translates to:

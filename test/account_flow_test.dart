@@ -217,6 +217,42 @@ void main() {
   );
 
   testWidgets(
+    'Progress practice uses account answers and offers one retry when all were missed',
+    (tester) async {
+      final guest = QuizProgressStore();
+      await guest.save(LessonId.skyColor, isCorrect: true);
+      final session = AccountSession('test', 'one@example.test', {
+        for (final id in LessonId.values)
+          if (id != LessonId.skyColor) id: false,
+      });
+      accounts.current = session;
+      await tester.pumpWidget(ReelMindApp(accountService: accounts));
+      await tester.pumpAndSettle();
+
+      Future<void> tap(Finder target) async {
+        await tester.ensureVisible(target);
+        await tester.tap(target);
+        await tester.pumpAndSettle();
+      }
+
+      await tap(find.byTooltip('View progress'));
+      await tap(find.text('Answer the remaining question'));
+      await tap(find.text('Red'));
+      await tap(find.text('See results'));
+      await tap(find.text('Back to feed'));
+      await tap(find.byTooltip('View progress'));
+      expect(find.textContaining('Practice all'), findsNothing);
+      expect(find.textContaining('Answer the remaining'), findsNothing);
+      await tap(
+        find.text('Retry missed questions (${LessonId.values.length})'),
+      );
+      expect(find.text('Review · 1/${LessonId.values.length}'), findsOneWidget);
+      expect(session.results[LessonId.skyColor], false);
+      expect(await guest.load(), {LessonId.skyColor: true});
+    },
+  );
+
+  testWidgets(
     'Account review can retry a failed save and resume after an early exit',
     (tester) async {
       final store = QuizProgressStore();

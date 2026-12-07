@@ -236,6 +236,16 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String practiceRemaining(int count) {
+    return 'Kalan $count soruyu çöz';
+  }
+
+  @override
+  String practiceAll(int count) {
+    return 'Tüm soruları tekrar çöz ($count)';
+  }
+
+  @override
   String get saveLesson => 'Dersi kaydet';
 
   @override

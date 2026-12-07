@@ -69,6 +69,8 @@
   "lessonProgress": "Ders ilerlemen",
   "viewProgress": "İlerlememi gör",
   "continueWithLesson": "“{title}” dersiyle devam et",
+  "practiceRemaining": "Kalan {count} soruyu çöz",
+  "practiceAll": "Tüm soruları tekrar çöz ({count})",
   "saveLesson": "Dersi kaydet",
   "removeSavedLesson": "Kaydedilenlerden kaldır",
   "savedLessons": "Kaydedilenler",
