@@ -236,6 +236,28 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String practiceRemaining(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Answer the remaining $count questions',
+      one: 'Answer the remaining question',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String practiceAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Practice all $count questions',
+      one: 'Practice again',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get saveLesson => 'Save lesson';
 
   @override

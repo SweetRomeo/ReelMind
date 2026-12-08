@@ -669,6 +669,60 @@ void main() {
   });
 
   testWidgets(
+    'Progress practice resumes unanswered questions and unlocks a full round',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(320, 568));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final store = QuizProgressStore();
+      for (final id in LessonId.values) {
+        if (id != LessonId.apiIntro && id != LessonId.mapScale) {
+          await store.save(id, isCorrect: id != LessonId.skyColor);
+        }
+      }
+      await restartApp(tester);
+
+      Future<void> tap(Finder target) async {
+        await tester.ensureVisible(target);
+        await tester.pumpAndSettle();
+        await tester.tap(target);
+        await tester.pumpAndSettle();
+      }
+
+      await tap(find.byTooltip('View progress'));
+      expect(find.text('Retry missed questions (1)'), findsOneWidget);
+      expect(find.textContaining('Practice all'), findsNothing);
+      await tap(find.text('Answer the remaining 2 questions'));
+      expect(find.text('Review · 1/2'), findsOneWidget);
+      await tap(find.text('Charge a device battery'));
+      await tap(find.text('Next question'));
+      expect(find.text('Review · 2/2'), findsOneWidget);
+      await tap(find.text('Back to feed'));
+      await restartApp(tester);
+
+      await tap(find.byTooltip('View progress'));
+      expect(find.text('Retry missed questions (2)'), findsOneWidget);
+      await tap(find.text('Answer the remaining question'));
+      expect(find.text('Review · 1/1'), findsOneWidget);
+      await tap(find.text('8 km'));
+      await tap(find.text('See results'));
+      await tap(find.text('Back to feed'));
+
+      await tap(find.byTooltip('View progress'));
+      expect(find.textContaining('Answer the remaining'), findsNothing);
+      expect(find.text('Retry missed questions (2)'), findsOneWidget);
+      await tap(find.text('Practice all $total questions'));
+      expect(find.text('Review · 1/$total'), findsOneWidget);
+      await tap(find.text('Blue'));
+      await tap(find.text('Next question'));
+      expect(find.text('What is the main purpose of an API?'), findsOneWidget);
+      await tap(find.text('Back to feed'));
+      expect(await store.load(), {
+        for (final id in LessonId.values) id: id != LessonId.apiIntro,
+      });
+    },
+  );
+
+  testWidgets(
     'Progress links a skipped quiz and counts the out-of-order finish',
     (tester) async {
       await tester.binding.setSurfaceSize(const Size(320, 568));
@@ -719,6 +773,7 @@ void main() {
         summary('Yanıtlanan ${total - 1}/$total · Doğru ${total - 1}/$total'),
         findsOneWidget,
       );
+      expect(summary('Kalan 1 soruyu çöz'), findsOneWidget);
       await tap('“API nedir?” dersiyle devam et');
       expect(find.text('2/$total'), findsOneWidget);
       await tap('Bilgini Test Et');
@@ -730,6 +785,7 @@ void main() {
       );
       expect(find.textContaining('dersiyle devam et'), findsNothing);
       expect(find.textContaining('Yanlışları tekrar çöz'), findsNothing);
+      expect(summary('Tüm soruları tekrar çöz ($total)'), findsOneWidget);
       await tap('Akışa dön');
       expect(find.text('2/$total'), findsOneWidget);
     },

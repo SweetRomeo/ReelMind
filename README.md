@@ -6,7 +6,7 @@ A new Flutter project.
 
 The person icon in the feed opens email registration and sign-in. Guest quiz answers stay on the device. Signed-in answers belong to the account and load when the learner signs in on another device or reopens the app. Signing out returns to the device's guest progress and revokes that device's session.
 
-Tap the **Answered · Correct** counter on any lesson to open **Lesson progress**. From there you can continue with the first lesson whose quiz you haven’t answered, or retry your missed questions.
+Tap the **Answered · Correct** counter on any lesson to open **Lesson progress**. Continue with the first unanswered lesson or answer all remaining questions in feed order. If you leave early, the next round picks up with the unanswered questions. Once you’ve answered every question, you can practice the full set again. You can also retry just the questions you missed.
 
 Tap the bookmark on a lesson to save or remove it. Open **Lessons → Saved lessons** to revisit a saved lesson. Guest bookmarks stay on the device. Account bookmarks load when you sign in on another device.
 

@@ -57,9 +57,10 @@ class LessonProgressSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final unanswered = reels.indexWhere(
-      (reel) => !results.containsKey(reel.id),
-    );
+    final unanswered = [
+      for (final (index, reel) in reels.indexed)
+        if (!results.containsKey(reel.id)) index,
+    ];
     final missed = _missedLessons(reels, results);
     return SafeArea(
       child: SingleChildScrollView(
@@ -78,11 +79,33 @@ class LessonProgressSummary extends StatelessWidget {
             const SizedBox(height: 8),
             Text(lessonProgressLabel(l10n, reels, results)),
             const SizedBox(height: 20),
-            if (unanswered >= 0)
+            if (unanswered.isNotEmpty) ...[
               FilledButton.icon(
-                onPressed: () => Navigator.pop(context, OpenLesson(unanswered)),
+                onPressed: () =>
+                    Navigator.pop(context, OpenLesson(unanswered.first)),
                 icon: const Icon(Icons.play_arrow),
-                label: Text(l10n.continueWithLesson(reels[unanswered].title)),
+                label: Text(
+                  l10n.continueWithLesson(reels[unanswered.first].title),
+                ),
+              ),
+              OutlinedButton.icon(
+                onPressed: () => Navigator.pop(
+                  context,
+                  ReviewLessons([
+                    for (final index in unanswered) reels[index].id,
+                  ]),
+                ),
+                icon: const Icon(Icons.quiz_outlined),
+                label: Text(l10n.practiceRemaining(unanswered.length)),
+              ),
+            ] else if (missed.length < reels.length)
+              FilledButton.icon(
+                onPressed: () => Navigator.pop(
+                  context,
+                  ReviewLessons([for (final reel in reels) reel.id]),
+                ),
+                icon: const Icon(Icons.quiz_outlined),
+                label: Text(l10n.practiceAll(reels.length)),
               ),
             if (missed.isNotEmpty)
               OutlinedButton.icon(
