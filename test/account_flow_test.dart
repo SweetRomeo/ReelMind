@@ -306,6 +306,18 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining('Only new deposits'), findsNothing);
+      final back = find.text('Back to feed');
+      await tester.ensureVisible(back);
+      await tester.tap(back);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Lessons'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Missed questions'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('You have no missed questions to review.'),
+        findsOneWidget,
+      );
       expect(await store.load(), {LessonId.musicalTempo: false});
     },
   );

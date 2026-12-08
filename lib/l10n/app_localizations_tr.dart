@@ -263,6 +263,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get unansweredLessons => 'Yanıtlanmamış testler';
 
   @override
+  String get missedLessons => 'Yanlışlarım';
+
+  @override
+  String get noMistakes => 'Yanlış yanıtladığın soru yok.';
+
+  @override
+  String get noSavedMistakes =>
+      'Kaydettiğin derslerde yanlış yanıtladığın soru yok.';
+
+  @override
   String get allLessonsAnswered => 'Tüm derslerin testlerini yanıtladın.';
 
   @override

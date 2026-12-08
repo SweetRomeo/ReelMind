@@ -281,6 +281,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unansweredLessons => 'Unanswered quizzes';
 
   @override
+  String get missedLessons => 'Missed questions';
+
+  @override
+  String get noMistakes => 'You have no missed questions to review.';
+
+  @override
+  String get noSavedMistakes =>
+      'You have no missed questions in your saved lessons.';
+
+  @override
   String get allLessonsAnswered => 'You’ve answered every lesson’s quiz.';
 
   @override
