@@ -10,7 +10,7 @@ Tap the **Answered · Correct** counter on any lesson to open **Lesson progress*
 
 Tap the bookmark on a lesson to save or remove it. Open **Lessons → Saved lessons** to revisit a saved lesson. Guest bookmarks stay on the device. Account bookmarks load when you sign in on another device.
 
-In **Lessons**, search for a title or topic in the current language, select **Saved lessons** or **Unanswered quizzes**, or combine them. Start a practice round to answer one question per matching lesson in feed order. You can also retry just the missed questions in your search results. Each answer updates your quiz progress, even if you leave the round early.
+In **Lessons**, search by title or topic and filter by **Unanswered quizzes** or **Missed questions**. Either filter works with **Saved lessons**. Tap a result to revisit the lesson, or start a round for the matching questions in feed order. Each answer updates your progress, even if you leave early. A correct answer removes the lesson from **Missed questions**.
 
 After a round, expand a question under **Answers this round** to see your answer and its explanation. Select **Open lesson in feed** to return to that question’s lesson. Missed questions also show the correct answer. If you retry them, the next summary shows the answers from that retry.
 

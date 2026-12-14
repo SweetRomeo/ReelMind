@@ -142,11 +142,28 @@ class LessonOverview extends StatefulWidget {
   State<LessonOverview> createState() => _LessonOverviewState();
 }
 
+enum _QuizFilter { all, unanswered, missed }
+
 class _LessonOverviewState extends State<LessonOverview> {
   bool _savedOnly = false;
-  bool _unansweredOnly = false;
+  _QuizFilter _quizFilter = _QuizFilter.all;
   final _search = TextEditingController();
   bool _searchOpen = false;
+
+  bool _matchesQuiz(bool? result) => switch (_quizFilter) {
+    _QuizFilter.all => true,
+    _QuizFilter.unanswered => result == null,
+    _QuizFilter.missed => result == false,
+  };
+
+  String _emptyMessage(AppLocalizations l10n, String query) {
+    if (query.isNotEmpty) return l10n.noMatchingLessons;
+    if (_savedOnly && widget.savedLessons.isEmpty) return l10n.noSavedLessons;
+    if (_quizFilter == _QuizFilter.missed) {
+      return _savedOnly ? l10n.noSavedMistakes : l10n.noMistakes;
+    }
+    return _savedOnly ? l10n.allSavedLessonsAnswered : l10n.allLessonsAnswered;
+  }
 
   // Accept Turkish letters and their common unaccented keyboard equivalents.
   String _searchText(String value) => value
@@ -173,7 +190,7 @@ class _LessonOverviewState extends State<LessonOverview> {
     final visibleLessons = [
       for (final (index, reel) in widget.reels.indexed)
         if ((!_savedOnly || widget.savedLessons.contains(reel.id)) &&
-            (!_unansweredOnly || !widget.results.containsKey(reel.id)) &&
+            _matchesQuiz(widget.results[reel.id]) &&
             (query.isEmpty ||
                 terms.every(
                   _searchText('${reel.title} ${reel.category}').contains,
@@ -184,12 +201,15 @@ class _LessonOverviewState extends State<LessonOverview> {
       visibleLessons.map((item) => item.$2),
       widget.results,
     );
-    // When every search result was missed, the retry button covers the round.
+    final showRetry =
+        missed.isNotEmpty && (!_savedOnly || _quizFilter == _QuizFilter.missed);
+    // A single retry button is enough when it covers the entire selection.
     final showPractice =
         visibleLessons.isNotEmpty &&
         (_savedOnly ||
-            _unansweredOnly ||
-            (query.isNotEmpty && missed.length < visibleLessons.length));
+            _quizFilter == _QuizFilter.unanswered ||
+            query.isNotEmpty) &&
+        !(showRetry && missed.length == visibleLessons.length);
     return SafeArea(
       child: ListView(
         shrinkWrap: true,
@@ -251,12 +271,17 @@ class _LessonOverviewState extends State<LessonOverview> {
                       onSelected: (selected) =>
                           setState(() => _savedOnly = selected),
                     ),
-                    FilterChip(
-                      label: Text(l10n.unansweredLessons),
-                      selected: _unansweredOnly,
-                      onSelected: (selected) =>
-                          setState(() => _unansweredOnly = selected),
-                    ),
+                    for (final (filter, label) in [
+                      (_QuizFilter.missed, l10n.missedLessons),
+                      (_QuizFilter.unanswered, l10n.unansweredLessons),
+                    ])
+                      FilterChip(
+                        label: Text(label),
+                        selected: _quizFilter == filter,
+                        onSelected: (selected) => setState(() {
+                          _quizFilter = selected ? filter : _QuizFilter.all;
+                        }),
+                      ),
                   ],
                 ),
               ],
@@ -276,7 +301,7 @@ class _LessonOverviewState extends State<LessonOverview> {
                 label: Text(l10n.startQuizRound(visibleLessons.length)),
               ),
             ),
-          if (!_savedOnly && missed.isNotEmpty)
+          if (showRetry)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
               child: OutlinedButton.icon(
@@ -288,16 +313,7 @@ class _LessonOverviewState extends State<LessonOverview> {
           if (visibleLessons.isEmpty)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-              child: Text(
-                query.isNotEmpty
-                    ? l10n.noMatchingLessons
-                    : switch (_savedOnly) {
-                        true when widget.savedLessons.isEmpty =>
-                          l10n.noSavedLessons,
-                        true => l10n.allSavedLessonsAnswered,
-                        false => l10n.allLessonsAnswered,
-                      },
-              ),
+              child: Text(_emptyMessage(l10n, query)),
             ),
           for (final (index, reel) in visibleLessons)
             ListTile(

@@ -548,6 +548,24 @@ abstract class AppLocalizations {
   /// **'Unanswered quizzes'**
   String get unansweredLessons;
 
+  /// No description provided for @missedLessons.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed questions'**
+  String get missedLessons;
+
+  /// No description provided for @noMistakes.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no missed questions to review.'**
+  String get noMistakes;
+
+  /// No description provided for @noSavedMistakes.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no missed questions in your saved lessons.'**
+  String get noSavedMistakes;
+
   /// No description provided for @allLessonsAnswered.
   ///
   /// In en, this message translates to:
